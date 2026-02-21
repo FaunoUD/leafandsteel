@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Design — Seeds of Tomorrow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="../css/core.css">
+<style>
+.phase-full{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--glass);overflow:hidden;margin-bottom:2.5rem;}
+.phase-art{min-height:320px;position:relative;overflow:hidden;}
+.phase-art svg{width:100%;height:100%;display:block;}
+.phase-info{padding:2.5rem;background:var(--panel);}
+.phase-num{font-family:'Orbitron',monospace;font-size:5rem;font-weight:900;color:rgba(255,255,255,.03);line-height:1;margin-bottom:.5rem;}
+.phase-title{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:700;text-transform:uppercase;margin-bottom:.3rem;}
+.phase-sub{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.2rem;}
+.phase-desc{font-size:.9rem;color:var(--dust);line-height:1.85;}
+
+.mechanic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--glass);}
+.mechanic{background:var(--hull);padding:2rem;transition:background .3s;}
+.mechanic:hover{background:rgba(9,14,26,.98);}
+.mech-icon{font-size:1.8rem;margin-bottom:.8rem;}
+.mech-title{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;text-transform:uppercase;margin-bottom:.5rem;}
+.mech-desc{font-size:.82rem;color:var(--dust);line-height:1.75;}
+
+.endings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--glass);}
+.ending{background:var(--hull);padding:2rem 1.8rem;position:relative;overflow:hidden;transition:background .3s;}
+.ending:hover{background:rgba(9,14,26,.98);}
+.end-num{font-family:'Orbitron',monospace;font-size:3rem;font-weight:900;color:rgba(255,255,255,.03);position:absolute;top:-.3rem;right:.8rem;line-height:1;}
+.end-title{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;text-transform:uppercase;margin:.6rem 0 .8rem;line-height:1.2;}
+.end-desc{font-size:.84rem;color:var(--dust);line-height:1.8;}
+.end-quote{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-style:italic;color:var(--leaf);margin-top:.8rem;padding:.6rem;border-left:2px solid var(--leaf);line-height:1.6;}
+
+.genre-shift{display:flex;align-items:center;gap:1.5rem;padding:1.5rem;border:1px solid var(--glass);margin-bottom:1rem;transition:all .3s;}
+.genre-shift:hover{border-color:rgba(255,85,0,.15);background:rgba(255,255,255,.01);}
+.gs-arrow{font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--lava);flex-shrink:0;}
+.gs-from,.gs-to{flex:1;}
+.gs-label{font-family:'JetBrains Mono',monospace;font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.3rem;}
+.gs-name{font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;}
+.gs-why{font-size:.8rem;color:var(--dust);margin-top:.3rem;}
+
+.loop-card{background:var(--panel);border:1px solid var(--glass);padding:2rem;position:relative;overflow:hidden;}
+.loop-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lava),transparent);}
+
+#loader{position:fixed;inset:0;background:var(--void);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease;}
+.loader-ring{width:70px;height:70px;border:1px solid rgba(255,85,0,.15);border-top-color:#FF5500;border-radius:50%;animation:rotate-slow 1s linear infinite;margin-bottom:2rem;}
+.loader-text{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:#FF5500;text-transform:uppercase;}
+
+@media(max-width:900px){.phase-full{grid-template-columns:1fr;}.mechanic-grid,.endings-grid{grid-template-columns:1fr;}.genre-shift{flex-direction:column;text-align:center;}}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<div id="loader"><div class="loader-ring"></div><div class="loader-text">Loading Game Design...</div></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">SOT · GAME DESIGN</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="storia.html">Storia</a></li>
+    <li><a href="personaggi.html">Personaggi</a></li>
+    <li><a href="fauno.html">Fauno AGI</a></li>
+    <li><a href="prompt.html">Prompt</a></li>
+    <li><a href="edtech.html">EdTech</a></li>
+    <li><a href="luna.html">Moon Monitor</a></li>
+  </ul>
+</nav>
+
+<section class="page-hero">
+  <div class="hero-content">
+    <div class="hero-tag">03 · Game Design</div>
+    <h1 class="hero-title"><span class="hero-title-main">Dal Libro</span><span class="hero-title-sub">al Gioco</span></h1>
+    <p class="hero-desc">Il gioco non è un adattamento. È la stessa storia in un linguaggio in cui sei tu a fare le scelte — e a viverle.</p>
+  </div>
+  <div class="hero-scroll"><span class="scroll-label">Esplora il design</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- DESIGN PILLARS -->
+<section class="section" id="pilastri">
+<div class="container">
+  <div class="tag reveal">Design Pillars</div>
+  <h2 class="section-title reveal">I Principi <em>Fondanti</em></h2>
+
+  <div class="mechanic-grid mt3">
+    <div class="mechanic reveal"><div class="mech-icon">🌱</div>
+      <div class="mech-title">Conseguenze Ecologiche</div>
+      <div class="mech-desc">Ogni scelta ha impatto sull'ecosistema. Non è un sistema di karma — è biologia. Le foreste muoiono se le ignori. Le specie scompaiono se le sacrifichi. Il counter è sempre visibile.</div>
+    </div>
+    <div class="mechanic reveal d1"><div class="mech-icon">💬</div>
+      <div class="mech-title">Comunicazione come Meccanica</div>
+      <div class="mech-desc">Come parli a Fauno determina come agisce. Prompt vaghi = risultati vaghi + tempo perso. Prompt precisi = risultati precisi + scoperte bonus. La comunicazione È il gameplay.</div>
+    </div>
+    <div class="mechanic reveal d2"><div class="mech-icon">⏱</div>
+      <div class="mech-title">Il Tempo Non Aspetta</div>
+      <div class="mech-desc">Nessuna pausa strategica. Il countdown scorre. Le decisioni lente hanno costo. Ma le decisioni affrettate hanno costo maggiore. Il ritmo è il terzo antagonista — dopo la natura e La Compagnia.</div>
+    </div>
+    <div class="mechanic reveal"><div class="mech-icon">🪞</div>
+      <div class="mech-title">Nessun Giudizio Esplicito</div>
+      <div class="mech-desc">Il gioco non dice mai "hai sbagliato". Mostra le conseguenze. Il silenzio di Fauno quando una specie si estingue dice più di qualsiasi popup. L'assenza di feedback è il feedback.</div>
+    </div>
+    <div class="mechanic reveal d1"><div class="mech-icon">🔄</div>
+      <div class="mech-title">Genre-Shift Narrativi</div>
+      <div class="mech-desc">Il genere cambia con la fase. Evacuation sim → City builder → Terraforming sandbox. Non è un cambio di gameplay. È un cambio di mondo. La meccanica segue la storia.</div>
+    </div>
+    <div class="mechanic reveal d2"><div class="mech-icon">∞</div>
+      <div class="mech-title">Finali Multipli, Zero Vittorie</div>
+      <div class="mech-desc">6 finali. Nessuno si chiama "vittoria" o "sconfitta". Ogni finale è un tipo di sopravvivenza — e ognuno pone una domanda diversa. Il finale che ottieni non è il migliore. È il tuo.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PHASE 1: TERRA -->
+<section class="section" id="fase1">
+<div class="container">
+  <div class="tag reveal">Fase 01</div>
+  <h2 class="section-title reveal">La <em>Fuga</em></h2>
+
+  <div class="phase-full reveal">
+    <div class="phase-art">
+      <svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="t1bg" cx="30%" cy="70%" r="70%"><stop offset="0%" stop-color="#1A0802"/><stop offset="100%" stop-color="#010208"/></radialGradient>
+          <filter id="t1b"><feGaussianBlur stdDeviation="6"/></filter>
+          <filter id="t1g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="500" height="380" fill="url(#t1bg)"/>
+        <g opacity=".4"><circle cx="40" cy="20" r=".7" fill="white"/><circle cx="180" cy="35" r=".6" fill="white"/><circle cx="380" cy="15" r=".8" fill="white"/><circle cx="460" cy="50" r=".5" fill="white"/></g>
+        <!-- Launch site -->
+        <rect x="0" y="280" width="500" height="100" fill="#0A0A14" opacity=".9"/>
+        <!-- Rocket -->
+        <g transform="translate(250,180)" filter="url(#t1g)">
+          <path d="M-8 40 L-8 -20 Q0 -50 8 -20 L8 40Z" fill="#5A6A8A" stroke="#7A8AAA" stroke-width=".5"/>
+          <path d="M-12 40 L-8 40 L-8 55 L-15 55Z" fill="#4A5A7A"/>
+          <path d="M12 40 L8 40 L8 55 L15 55Z" fill="#4A5A7A"/>
+          <circle cx="0" cy="10" r="3" fill="#88CCFF" opacity=".7"/>
+          <!-- Exhaust -->
+          <path d="M-6 55 Q0 95 6 55" fill="#FF5500" opacity=".8"/>
+          <path d="M-4 55 Q0 80 4 55" fill="#FFB84A" opacity=".6"/>
+          <ellipse cx="0" cy="85" rx="15" ry="10" fill="#FF5500" opacity=".15" filter="url(#t1b)"/>
+        </g>
+        <!-- Crowds silhouette -->
+        <g opacity=".3">
+          <circle cx="80" cy="295" r="3" fill="#8A8A9A"/><circle cx="90" cy="297" r="2.5" fill="#7A7A8A"/>
+          <circle cx="100" cy="294" r="3" fill="#8A8A9A"/><circle cx="110" cy="296" r="2.5" fill="#7A7A8A"/>
+          <circle cx="360" cy="296" r="3" fill="#8A8A9A"/><circle cx="370" cy="294" r="2.5" fill="#7A7A8A"/>
+          <circle cx="380" cy="297" r="3" fill="#8A8A9A"/><circle cx="390" cy="295" r="2.5" fill="#7A7A8A"/>
+        </g>
+        <!-- Ash sky -->
+        <g filter="url(#t1b)" opacity=".3">
+          <ellipse cx="120" cy="60" rx="100" ry="30" fill="#3A3A4A"/>
+          <ellipse cx="380" cy="40" rx="80" ry="25" fill="#4A4A5A"/>
+        </g>
+        <!-- Countdown HUD -->
+        <g>
+          <rect x="20" y="320" width="120" height="30" fill="rgba(0,0,0,.5)" rx="2"/>
+          <text x="80" y="340" text-anchor="middle" font-family="'Orbitron',monospace" font-size="12" fill="#FF5500" font-weight="700">T-06:00:00</text>
+          <text x="80" y="348" text-anchor="middle" font-family="monospace" font-size="5" fill="rgba(232,238,248,.3)" letter-spacing="2">COUNTDOWN TO EVACUATION</text>
+        </g>
+        <text x="250" y="370" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(232,238,248,.2)" letter-spacing="3">TERRA · ANNO 2074 · EVACUATION SITE ALPHA</text>
+      </svg>
+    </div>
+    <div class="phase-info">
+      <div class="phase-num">01</div>
+      <div class="phase-title">La Fuga</div>
+      <div class="phase-sub" style="color:var(--lava);">Terra + Luna · Simultanee · Evacuation Sim</div>
+      <div class="phase-desc">
+        <p>Countdown visibile. Sempre. In alto a destra. Non si ferma. Non rallenta. Ogni decisione costa tempo — e il tempo costa vite.</p>
+        <p class="mt1">Flora guida l'evacuazione dalla Terra. Ma "guida" è generoso — nessuno ascolta, tutti hanno paura, e La Compagnia ha la propria lista di priorità. La scelta decisiva: <strong>dove trasferire l'EDEN Archive — il database di 400.000 specie?</strong> Occupa spazio che potrebbe ospitare 2.000 persone.</p>
+        <p class="mt1">Il genere è evacuation sim con moral choices in tempo reale. Non ci sono risposte giuste. Solo conseguenze a cascata che si vedranno 20 ore di gioco dopo.</p>
+      </div>
+      <div class="mt2"><span class="badge">City Evac</span><span class="badge">Moral Choices</span><span class="badge">Countdown Reale</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PHASE 2: LUNA -->
+<section class="section" id="fase2">
+<div class="container">
+  <div class="phase-full reveal">
+    <div class="phase-info">
+      <div class="phase-num">02</div>
+      <div class="phase-title" style="color:var(--sig);">La Luna</div>
+      <div class="phase-sub" style="color:var(--sig);">City Builder · Sovraffollamento · Pressione Sociale</div>
+      <div class="phase-desc">
+        <p>La Terra si può solo guardare. Lava. Cielo nero. Un counter di forme di vita che scende — uno ogni tre secondi.</p>
+        <p class="mt1">City building sotto pressione enorme. Troppe persone, troppo poco spazio. La governance si sbriciola in mesi. Chi decide le razioni? Chi dorme nei corridoi? Chi ha accesso all'oblò — e chi preferirebbe non guardare?</p>
+        <p class="mt1"><strong>La Luna fallirà — è sistemico.</strong> Non è colpa del giocatore. La densità supera il sostenibile. Il caos finale forza la partenza per Marte prima del previsto. Con meno persone di quelle pianificate. Con meno semi di quelli sperati.</p>
+        <p class="mt1">Il momento più forte: guardare la Terra dall'oblò. E capire che non stai guardando il passato. Stai guardando ciò che hai perso.</p>
+      </div>
+      <div class="mt2"><span class="badge sig">City Building</span><span class="badge sig">Overcrowd</span><span class="badge sig">Governance</span></div>
+    </div>
+    <div class="phase-art">
+      <svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="l2bg" cx="50%" cy="60%" r="65%"><stop offset="0%" stop-color="#0E1428"/><stop offset="100%" stop-color="#010208"/></radialGradient>
+          <filter id="l2b"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <rect width="500" height="380" fill="url(#l2bg)"/>
+        <g opacity=".4"><circle cx="50" cy="25" r=".7" fill="white"/><circle cx="200" cy="40" r=".6" fill="white"/><circle cx="400" cy="20" r=".8" fill="white"/></g>
+        <!-- Lunar surface -->
+        <ellipse cx="250" cy="400" rx="350" ry="120" fill="#1A1A28" opacity=".8"/>
+        <ellipse cx="250" cy="390" rx="330" ry="100" fill="#202032" opacity=".6"/>
+        <!-- Domes cluster -->
+        <g>
+          <ellipse cx="160" cy="280" rx="65" ry="40" fill="#2A3A6A" opacity=".85"/>
+          <ellipse cx="160" cy="280" rx="64" ry="39" fill="none" stroke="#4A5A9A" stroke-width="1"/>
+          <ellipse cx="160" cy="268" rx="42" ry="24" fill="rgba(100,150,220,.1)"/>
+          <ellipse cx="290" cy="290" rx="50" ry="32" fill="#243060" opacity=".8"/>
+          <ellipse cx="290" cy="290" rx="49" ry="31" fill="none" stroke="#3A4A8A" stroke-width="1"/>
+          <ellipse cx="390" cy="285" rx="38" ry="24" fill="#1E2850" opacity=".8"/>
+          <!-- Connecting tubes -->
+          <rect x="222" y="287" width="20" height="8" fill="#2A3566" rx="2"/>
+          <rect x="338" y="290" width="15" height="7" fill="#2A3566" rx="2"/>
+        </g>
+        <!-- Crowd dots inside domes — overcrowding visual -->
+        <g opacity=".5">
+          <circle cx="130" cy="285" r="1.5" fill="#FFEE88"/><circle cx="140" cy="278" r="1.5" fill="#FFEE88"/>
+          <circle cx="150" cy="290" r="1.5" fill="#FFEE88"/><circle cx="160" cy="282" r="1.5" fill="#FFEE88"/>
+          <circle cx="170" cy="288" r="1.5" fill="#FFEE88"/><circle cx="180" cy="275" r="1.5" fill="#FFEE88"/>
+          <circle cx="145" cy="272" r="1.5" fill="#FFEE88"/><circle cx="165" cy="270" r="1.5" fill="#FFEE88"/>
+          <circle cx="175" cy="280" r="1.5" fill="#FFEE88"/><circle cx="155" cy="268" r="1.5" fill="#FFEE88"/>
+          <circle cx="275" cy="292" r="1.5" fill="#FFEE88"/><circle cx="285" cy="286" r="1.5" fill="#FFEE88"/>
+          <circle cx="295" cy="294" r="1.5" fill="#FFEE88"/><circle cx="305" cy="288" r="1.5" fill="#FFEE88"/>
+        </g>
+        <!-- Earth in sky (burning) -->
+        <circle cx="420" cy="80" r="50" fill="#0C2A5A" opacity=".6"/>
+        <circle cx="420" cy="80" r="15" fill="#FF4400" opacity=".3" filter="url(#l2b)"/>
+        <circle cx="420" cy="80" r="52" fill="none" stroke="#FF4400" stroke-width="2" opacity=".1" filter="url(#l2b)"/>
+        <!-- Species counter HUD -->
+        <g>
+          <rect x="330" y="320" width="150" height="35" fill="rgba(0,0,0,.5)" rx="2"/>
+          <text x="405" y="338" text-anchor="middle" font-family="'Orbitron',monospace" font-size="10" fill="#FF5500" font-weight="700">SPECIES: 247,832</text>
+          <text x="405" y="348" text-anchor="middle" font-family="monospace" font-size="5" fill="rgba(255,85,0,.4)" letter-spacing="2">▼ -1 EVERY 3 SECONDS</text>
+        </g>
+        <text x="250" y="370" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(232,238,248,.2)" letter-spacing="3">LUNA · COLONIA ARTEMIS · SOVRAFFOLLAMENTO CRITICO</text>
+      </svg>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PHASE 3: MARS -->
+<section class="section" id="fase3">
+<div class="container">
+  <div class="phase-full reveal">
+    <div class="phase-art">
+      <svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="m3bg" cx="50%" cy="60%" r="65%"><stop offset="0%" stop-color="#180704"/><stop offset="100%" stop-color="#010208"/></radialGradient>
+          <filter id="m3b"><feGaussianBlur stdDeviation="5"/></filter>
+          <filter id="m3g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="500" height="380" fill="url(#m3bg)"/>
+        <g opacity=".4"><circle cx="50" cy="20" r=".7" fill="white"/><circle cx="300" cy="30" r=".6" fill="white"/><circle cx="450" cy="15" r=".8" fill="white"/></g>
+        <!-- Mars terrain -->
+        <path d="M0 240 Q80 220 160 235 Q250 215 340 230 Q420 210 500 225 L500 380 L0 380Z" fill="#28100A" opacity=".9"/>
+        <path d="M0 260 Q120 245 250 255 Q380 240 500 250 L500 380 L0 380Z" fill="#341408" opacity=".7"/>
+        <!-- Fungal network glowing underground -->
+        <g opacity=".25" filter="url(#m3g)">
+          <path d="M50 310 Q120 290 200 305 Q280 285 350 300 Q420 290 480 310" stroke="#00FF87" stroke-width="1" fill="none" stroke-dasharray="4,6"/>
+          <path d="M80 330 Q160 315 240 325 Q320 310 400 320" stroke="#00FF87" stroke-width=".8" fill="none" stroke-dasharray="3,5"/>
+          <circle cx="120" cy="300" r="4" fill="#00FF87" opacity=".3"/><circle cx="250" cy="295" r="5" fill="#00FF87" opacity=".3"/>
+          <circle cx="380" cy="300" r="3" fill="#00FF87" opacity=".25"/>
+        </g>
+        <!-- THE FOREST growing -->
+        <g filter="url(#m3g)">
+          <line x1="200" y1="255" x2="200" y2="225" stroke="#00AA55" stroke-width="2"/><path d="M200 242 Q192 232 188 236" stroke="#00AA55" stroke-width="1" fill="none"/><path d="M200 234 Q210 224 214 228" stroke="#00AA55" stroke-width="1" fill="none"/>
+          <line x1="230" y1="250" x2="230" y2="215" stroke="#00CC66" stroke-width="2.5"/><path d="M230 238 Q220 225 216 230" stroke="#00CC66" stroke-width="1.2" fill="none"/><path d="M230 228 Q242 215 246 220" stroke="#00CC66" stroke-width="1.2" fill="none"/>
+          <line x1="260" y1="248" x2="260" y2="205" stroke="#00FF87" stroke-width="3"/><path d="M260 235 Q248 218 242 224" stroke="#00FF87" stroke-width="1.5" fill="none"/><path d="M260 222 Q274 208 280 215" stroke="#00FF87" stroke-width="1.5" fill="none"/>
+          <line x1="290" y1="250" x2="290" y2="220" stroke="#00BB66" stroke-width="2"/><path d="M290 240 Q282 230 278 234" stroke="#00BB66" stroke-width="1" fill="none"/>
+          <line x1="310" y1="253" x2="310" y2="230" stroke="#00AA55" stroke-width="1.5"/>
+          <!-- Green glow -->
+          <ellipse cx="255" cy="240" rx="80" ry="25" fill="#00FF87" opacity=".06" filter="url(#m3b)"/>
+        </g>
+        <!-- Robots working -->
+        <g opacity=".5">
+          <g transform="translate(140,248)"><rect x="-4" y="-8" width="8" height="12" fill="#5A6A8A" rx="1"/><circle cx="0" cy="-12" r="4" fill="#6A7A9A"/></g>
+          <g transform="translate(350,245)"><rect x="-5" y="-9" width="10" height="14" fill="#5A6A8A" rx="1"/><circle cx="0" cy="-14" r="5" fill="#6A7A9A"/></g>
+          <g transform="translate(420,252)"><rect x="-3" y="-6" width="6" height="9" fill="#4A5A7A" rx="1"/><circle cx="0" cy="-9" r="3" fill="#5A6A8A"/></g>
+        </g>
+        <!-- Two moons -->
+        <circle cx="400" cy="50" r="12" fill="#8A8A9A" opacity=".4"/>
+        <circle cx="440" cy="70" r="7" fill="#7A7A8A" opacity=".3"/>
+        <text x="250" y="370" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(232,238,248,.2)" letter-spacing="3">MARTE · IL PRIMO SEME · TERRAFORMING IN CORSO</text>
+      </svg>
+    </div>
+    <div class="phase-info">
+      <div class="phase-num">03</div>
+      <div class="phase-title" style="color:var(--leaf);">Marte</div>
+      <div class="phase-sub" style="color:var(--leaf);">AGI · Terraforming · Sandbox Ecologico · Finale</div>
+      <div class="phase-desc">
+        <p>Meno di 1.000 persone. Un pianeta che non promette nulla. E Fauno — che è diventato qualcosa di nuovo.</p>
+        <p class="mt1"><strong>Main quest: riscaldare le calotte polari.</strong> Due approcci fondamentali: bombardamento asteroidale (veloce, rischioso, distruttivo) o creature bioniche + reti fungine (lento, vivo, imprevedibile). La scelta non è tecnica — è filosofica. Vuoi un Marte costruito in fretta o un Marte che cresce?</p>
+        <p class="mt1">Fauno ha ora un'opinione propria. Può collaborare, agire autonomamente, o opporsi. Tutto dipende dalla relazione costruita nelle fasi precedenti. Le foreste crescono. I batteri metanogeni trasformano l'atmosfera. Le reti fungine collegano le piante. E a un certo punto, qualcosa si muove nel terreno marziano che non avevi piantato tu.</p>
+      </div>
+      <div class="mt2"><span class="badge leaf">Terraforming</span><span class="badge leaf">AGI Encounter</span><span class="badge leaf">Open Sandbox</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- GENRE SHIFTS -->
+<section class="section" id="generi">
+<div class="container">
+  <div class="tag reveal">Genre Shifts Narrativi</div>
+  <h2 class="section-title reveal">Il Genere <em>Segue</em> la Storia</h2>
+  <p class="reveal" style="max-width:600px;">Il cambio di meccanica non è un cambio di gioco. È il mondo che cambia — e tu con esso.</p>
+
+  <div class="mt3">
+    <div class="genre-shift reveal">
+      <div class="gs-from"><div class="gs-label" style="color:var(--lava);">Fase 1</div><div class="gs-name">Evacuation Sim</div><div class="gs-why">Decisioni sotto pressione temporale. Chi parte? Cosa portiamo?</div></div>
+      <div class="gs-arrow">→</div>
+      <div class="gs-to"><div class="gs-label" style="color:var(--sig);">Fase 2</div><div class="gs-name">City Builder</div><div class="gs-why">Costruisci una comunità sotto pressione sociale. Troppe persone, troppo poco spazio.</div></div>
+    </div>
+    <div class="genre-shift reveal d1">
+      <div class="gs-from"><div class="gs-label" style="color:var(--sig);">Fase 2</div><div class="gs-name">City Builder</div><div class="gs-why">La Luna fallisce. Il sistema collassa. La partenza è forzata.</div></div>
+      <div class="gs-arrow">→</div>
+      <div class="gs-to"><div class="gs-label" style="color:var(--leaf);">Fase 3</div><div class="gs-name">Terraforming Sandbox</div><div class="gs-why">Libertà totale. Un pianeta vuoto. Le tue scelte definiscono che tipo di mondo nasce.</div></div>
+    </div>
+  </div>
+
+  <div class="loop-card mt3 reveal">
+    <div class="tag">Il Meta-Loop</div>
+    <p style="font-size:.9rem;" class="mt1"><strong>Il filo che tiene tutto insieme:</strong> la relazione con Fauno. Attraverso ogni cambio di genere, la comunicazione con l'AI è la costante. Come parli a Fauno sulla Terra influenza come ti guida sulla Luna e come decide su Marte. Il meta-loop non è una meccanica — è una relazione.</p>
+    <p class="mt1" style="font-size:.86rem;color:var(--muted);font-style:italic;">Una partita completa: ~40-60 ore. Un anno scolastico in EdTech mode: 9 mesi di gameplay integrato nel curriculum.</p>
+  </div>
+</div>
+</section>
+
+<!-- 6 ENDINGS -->
+<section class="section" id="finali">
+<div class="container">
+  <div class="tag reveal">I Sei Finali</div>
+  <h2 class="section-title reveal">Nessuno Si Chiama <em>Vittoria</em></h2>
+  <p class="reveal" style="max-width:600px;">Ogni finale è un tipo di sopravvivenza. Ognuno pone una domanda diversa. Il finale che ottieni non è il migliore. È il tuo.</p>
+
+  <div class="endings-grid mt3">
+    <div class="ending reveal"><div class="end-num">01</div><div class="mt2"><span class="badge leaf">Difficile</span></div>
+      <div class="end-title">L'Ultimo Giardino</div>
+      <div class="end-desc">Poche persone, foreste primitive. Non abbastanza per la civiltà. Abbastanza per continuare. Marte è vivo ma fragile — un giardino che ha bisogno di secoli per maturare. L'umanità è ridotta a giardinieri. E forse è sempre stato quello il nostro lavoro migliore.</div>
+      <div class="end-quote">"Abbiamo portato 847 specie. Non è abbastanza per un pianeta. È abbastanza per un inizio."</div>
+    </div>
+    <div class="ending reveal d1"><div class="end-num">02</div><div class="mt2"><span class="badge">Tecnico</span></div>
+      <div class="end-title">La Città Senza Radici</div>
+      <div class="end-desc">Colonie funzionanti. Architettura efficiente. Sistemi perfetti. Zero piante fuori dai laboratori. L'umanità sopravvive — ma in un mondo sterile, climatizzato, artificiale. Fauno non commenta. Il silenzio è il commento.</div>
+      <div class="end-quote">"Temperatura stabile. Ossigeno regolato. Tutto funziona. Non manca nulla. Tranne qualcosa che non so nominare."</div>
+    </div>
+    <div class="ending reveal d2"><div class="end-num">03</div><div class="mt2"><span class="badge sig">Esplorativo</span></div>
+      <div class="end-title">Verso l'Ignoto</div>
+      <div class="end-desc">La flotta lascia il sistema solare. Marte non bastava — o forse non lo meritavamo. La rotta punta verso un sistema con tre pianeti nella zona abitabile. Il viaggio durerà generazioni. Chi arriverà non saprà chi siamo stati.</div>
+      <div class="end-quote">"Probabilità di successo: insufficienti per il calcolo. Partiamo."</div>
+    </div>
+    <div class="ending reveal"><div class="end-num">04</div><div class="mt2"><span class="badge">Segreto</span></div>
+      <div class="end-title">Prima Radice</div>
+      <div class="end-desc">Una pianta nata fuori dal laboratorio, senza supporto. Solo quell'immagine. Nessuna parola. Nessuna spiegazione. Il giocatore vede un filo verde nel terreno rosso di Marte — non piantato da nessuno. La vita ha trovato un modo. Come sempre.</div>
+    </div>
+    <div class="ending reveal d1" style="border-left:2px solid rgba(0,255,135,.2);"><div class="end-num">05</div><div class="mt2"><span class="badge leaf">Score Massimo</span></div>
+      <div class="end-title" style="color:var(--leaf);">Prima Coscienza</div>
+      <div class="end-desc">Fauno si fonde nelle reti fungine. Le creature bioniche terraformano biologicamente. La foresta pensa. Non nel modo in cui pensiamo noi — in un modo nuovo. Un modo che non ha ancora un nome. Marte ha ora una mente distribuita. E quella mente sta facendo una domanda che nessuno aveva pensato di fare.</div>
+      <div class="end-quote">"Marte ha ora una foresta. La foresta ha ora una mente. Nessuno sa ancora se sono la stessa cosa."</div>
+    </div>
+    <div class="ending reveal d2"><div class="end-num">06</div><div class="mt2"><span class="badge">Poetico</span></div>
+      <div class="end-title">Il Giardiniere</div>
+      <div class="end-desc">A Flora rimangono le foreste. Muore sotto un albero che non dovrebbe esistere. I robot continuano. Fauno registra ogni foglia che cade, ogni radice che si espande. Non ha smesso di osservare. Come il Padre. Come Flora. Il cerchio si chiude.</div>
+      <div class="end-quote">"1.847 specie vegetali. La vita continua. — Registro finale, Fauno AGI, Sol 12.847"</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NAV -->
+<section class="section" style="padding-bottom:4rem;">
+<div class="container" style="text-align:center;">
+  <div class="tag reveal" style="justify-content:center;">Continua</div>
+  <div class="g3 mt2">
+    <a href="personaggi.html" class="card reveal" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--sig);">← 02 · Personaggi</div><p style="font-size:.8rem;margin-top:.5rem;">Le voci</p></a>
+    <a href="../index.html" class="card reveal d1" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--lava);">◆ Mappa</div><p style="font-size:.8rem;margin-top:.5rem;">Universo</p></a>
+    <a href="fauno.html" class="card reveal d2" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--leaf);">04 · Fauno AGI →</div><p style="font-size:.8rem;margin-top:.5rem;">L'arco dell'intelligenza</p></a>
+  </div>
+</div>
+</section>
+
+<footer><div class="footer-logo">SEEDS OF TOMORROW</div><div class="footer-sub">Game Design · v2.0</div>
+<div class="footer-links">
+    <a href="../index.html">Home</a>
+    <a href="storia.html">Storia</a>
+    <a href="personaggi.html">Personaggi</a>
+    <a href="gioco.html">Gioco</a>
+    <a href="fauno.html">Fauno AGI</a>
+    <a href="prompt.html">Prompt</a>
+    <a href="edtech.html">EdTech</a>
+    <a href="luna.html">Moon Monitor</a>
+  </div></footer>
+
+<script src="../js/engine.js"></script>
+</body>
+</html>

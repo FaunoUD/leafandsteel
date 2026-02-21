@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon Hype Monitor — Seeds of Tomorrow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="../css/core.css">
+<style>
+/* ─── LUNA-SPECIFIC ─── */
+.live-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--sig);
+}
+.live-badge::before{
+  content:'';width:8px;height:8px;border-radius:50%;background:var(--sig);
+  box-shadow:0 0 12px var(--sig),0 0 30px rgba(0,212,255,.3);
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+
+/* HYPE CHART */
+.hype-monitor{
+  background:var(--panel);border:1px solid rgba(0,212,255,.12);
+  padding:2.5rem;position:relative;overflow:hidden;
+}
+.hype-chart{
+  display:flex;align-items:flex-end;gap:3px;height:200px;
+  padding:1rem 0;border-bottom:1px solid rgba(0,212,255,.08);
+}
+.hype-bar{
+  flex:1;background:linear-gradient(to top,rgba(0,212,255,.15),rgba(0,212,255,.45));
+  border-radius:1px 1px 0 0;transition:height 1.2s var(--ease-out),background .3s;
+  min-width:4px;position:relative;
+}
+.hype-bar.spike{
+  background:linear-gradient(to top,rgba(0,255,135,.2),rgba(0,255,135,.65));
+  box-shadow:0 0 12px rgba(0,255,135,.2);
+}
+.hype-bar.critical{
+  background:linear-gradient(to top,rgba(255,85,0,.25),rgba(255,85,0,.7));
+  box-shadow:0 0 15px rgba(255,85,0,.25);
+  animation:bar-pulse 1.5s ease-in-out infinite;
+}
+.chart-labels{
+  display:flex;justify-content:space-between;margin-top:.5rem;
+  font-family:'JetBrains Mono',monospace;font-size:.46rem;letter-spacing:.1em;
+  color:var(--muted);text-transform:uppercase;
+}
+.chart-threshold{
+  position:absolute;right:0;left:0;border-top:1px dashed rgba(255,85,0,.35);
+  pointer-events:none;
+}
+.chart-threshold-label{
+  position:absolute;right:.5rem;top:-1.2rem;
+  font-family:'JetBrains Mono',monospace;font-size:.45rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--lava);
+}
+
+/* METRIC CARDS */
+.metric-card{
+  background:var(--hull);border:1px solid var(--glass);padding:1.8rem;
+  text-align:center;position:relative;overflow:hidden;
+  transition:border-color .4s,transform .4s var(--ease-out);
+}
+.metric-card:hover{transform:translateY(-2px);}
+.metric-val{
+  font-family:'Orbitron',monospace;font-size:2.8rem;font-weight:900;line-height:1;
+  background:linear-gradient(135deg,var(--sig),#7DF3FF);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.metric-val.hot{
+  background:linear-gradient(135deg,var(--lava),#FF8C5A);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.metric-val.green{
+  background:linear-gradient(135deg,var(--leaf),#7AFFB5);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.metric-label{
+  font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--muted);margin-top:.5rem;display:block;
+}
+.metric-delta{
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;
+  margin-top:.4rem;display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .5rem;
+}
+.metric-delta.up{color:var(--leaf);background:rgba(0,255,135,.06);border:1px solid rgba(0,255,135,.12);}
+.metric-delta.steady{color:var(--sig);background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.12);}
+
+/* SIGNAL LIST */
+.signal-list{display:flex;flex-direction:column;gap:.4rem;}
+.signal{
+  display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;
+  border-left:2px solid var(--glass);background:var(--hull);
+  transition:border-color .3s,background .3s;
+}
+.signal:hover{background:rgba(10,16,30,.98);}
+.signal.hot{border-color:var(--lava);}
+.signal.warm{border-color:var(--sig);}
+.signal.ready{border-color:var(--leaf);}
+.signal-status{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.signal-status.waiting{background:var(--muted);}
+.signal-status.active{background:var(--sig);box-shadow:0 0 8px var(--sig);}
+.signal-status.triggered{background:var(--leaf);box-shadow:0 0 10px var(--leaf);animation:pulse-dot 2s ease-in-out infinite;}
+.signal-status.critical{background:var(--lava);box-shadow:0 0 10px var(--lava);animation:pulse-dot 1.5s ease-in-out infinite;}
+.signal-text{font-size:.82rem;color:var(--dust);flex:1;}
+.signal-source{
+  font-family:'JetBrains Mono',monospace;font-size:.46rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);
+}
+
+/* TIMELINE LAUNCH */
+.launch-timeline{
+  position:relative;padding-left:2.5rem;
+}
+.launch-timeline::before{
+  content:'';position:absolute;top:0;bottom:0;left:.5rem;width:1px;
+  background:linear-gradient(to bottom,var(--sig),var(--lava),var(--leaf));
+}
+.lt-event{
+  position:relative;padding:1.5rem 0;
+}
+.lt-event::before{
+  content:'';position:absolute;left:-2.2rem;top:1.8rem;
+  width:10px;height:10px;border-radius:50%;border:2px solid var(--sig);
+  background:var(--void);
+}
+.lt-event.now::before{
+  border-color:var(--lava);background:var(--lava);
+  box-shadow:0 0 12px var(--lava);
+}
+.lt-event.future::before{border-color:var(--leaf);}
+.lt-when{
+  font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--sig);margin-bottom:.3rem;
+}
+.lt-event.now .lt-when{color:var(--lava);}
+.lt-event.future .lt-when{color:var(--leaf);}
+.lt-what{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;text-transform:uppercase;margin-bottom:.3rem;}
+.lt-desc{font-size:.82rem;color:var(--dust);line-height:1.7;}
+
+/* STRATEGY BOX */
+.strategy-box{
+  background:rgba(0,255,135,.03);border:1px solid rgba(0,255,135,.1);
+  padding:2rem;position:relative;overflow:hidden;
+}
+.strategy-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--leaf),transparent);
+}
+
+/* MOON SVG */
+.moon-art{
+  position:relative;width:100%;max-width:500px;margin:0 auto;
+}
+
+/* SCORE GAUGE */
+.gauge-container{
+  position:relative;width:200px;height:100px;margin:0 auto 1rem;overflow:hidden;
+}
+.gauge-bg{
+  width:200px;height:200px;border-radius:50%;
+  border:6px solid var(--glass);
+  clip-path:polygon(0 0,100% 0,100% 50%,0 50%);
+}
+.gauge-fill{
+  position:absolute;top:0;left:0;width:200px;height:200px;border-radius:50%;
+  border:6px solid transparent;border-top-color:var(--leaf);border-right-color:var(--leaf);
+  clip-path:polygon(0 0,100% 0,100% 50%,0 50%);
+  transform:rotate(-90deg);
+  transition:transform 2s var(--ease-out);
+}
+.gauge-value{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:var(--leaf);
+  text-shadow:0 0 20px rgba(0,255,135,.3);
+}
+
+@keyframes bar-pulse{0%,100%{opacity:.85;}50%{opacity:1;}}
+
+#loader{position:fixed;inset:0;background:var(--void);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease;}
+.loader-ring{width:70px;height:70px;border:1px solid rgba(0,212,255,.15);border-top-color:var(--sig);border-radius:50%;animation:rotate-slow 1s linear infinite;margin-bottom:2rem;}
+.loader-text{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--sig);text-transform:uppercase;}
+
+@media(max-width:900px){
+  .g4{grid-template-columns:1fr 1fr;}
+  .hype-chart{height:140px;}
+}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<div id="loader"><div class="loader-ring"></div><div class="loader-text">Scanning Lunar Signals...</div></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">SOT · MOON MONITOR</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="storia.html">Storia</a></li>
+    <li><a href="personaggi.html">Personaggi</a></li>
+    <li><a href="gioco.html">Gioco</a></li>
+    <li><a href="fauno.html">Fauno AGI</a></li>
+    <li><a href="prompt.html">Prompt</a></li>
+    <li><a href="edtech.html">EdTech</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="page-hero">
+  <div class="hero-content">
+    <div class="hero-tag">07 · Market Intelligence</div>
+    <h1 class="hero-title"><span class="hero-title-main">Moon</span><span class="hero-title-sub">Hype Monitor</span></h1>
+    <p class="hero-desc">Stiamo per assistere a una nuova ondata mediatica sulla Luna. Artemis, habitat permanenti, prime live dalla superficie. Quando l'hype raggiunge la soglia — Seeds of Tomorrow si lancia. <strong>Instant.</strong></p>
+  </div>
+  <div class="hero-scroll"><span class="scroll-label">Monitor Dashboard</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- MOON ART -->
+<section class="section" id="visual">
+<div class="container" style="text-align:center;">
+  <div class="moon-art reveal">
+    <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(0,212,255,.08)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <radialGradient id="moonBody" cx="40%" cy="35%" r="55%">
+          <stop offset="0%" stop-color="#D8D8E0"/>
+          <stop offset="50%" stop-color="#A8A8B8"/>
+          <stop offset="100%" stop-color="#585868"/>
+        </radialGradient>
+        <filter id="mg" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="18"/>
+        </filter>
+        <filter id="mg2" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="6"/>
+        </filter>
+        <clipPath id="moonClip"><circle cx="250" cy="250" r="140"/></clipPath>
+      </defs>
+
+      <!-- Outer glow -->
+      <circle cx="250" cy="250" r="220" fill="url(#moonGlow)"/>
+      <circle cx="250" cy="250" r="165" fill="rgba(0,212,255,.03)" filter="url(#mg)"/>
+
+      <!-- Moon body -->
+      <circle cx="250" cy="250" r="140" fill="url(#moonBody)"/>
+
+      <!-- Craters -->
+      <g clip-path="url(#moonClip)" opacity=".6">
+        <circle cx="200" cy="210" r="28" fill="#8A8A98" stroke="#7A7A88" stroke-width=".5"/>
+        <circle cx="200" cy="210" r="22" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+        <circle cx="310" cy="190" r="18" fill="#888898" stroke="#787888" stroke-width=".5"/>
+        <circle cx="280" cy="290" r="35" fill="#7A7A8A" stroke="#6A6A7A" stroke-width=".5"/>
+        <circle cx="280" cy="290" r="28" fill="none" stroke="rgba(255,255,255,.06)" stroke-width=".5"/>
+        <circle cx="180" cy="310" r="14" fill="#909098"/>
+        <circle cx="340" cy="260" r="10" fill="#8A8A98"/>
+        <circle cx="230" cy="170" r="8" fill="#929298"/>
+        <circle cx="260" cy="340" r="12" fill="#858590"/>
+        <circle cx="330" cy="330" r="7" fill="#8A8A90"/>
+        <!-- Mare (dark areas) -->
+        <ellipse cx="220" cy="240" rx="55" ry="40" fill="#686878" opacity=".4" transform="rotate(-15,220,240)"/>
+        <ellipse cx="300" cy="280" rx="40" ry="30" fill="#686878" opacity=".3"/>
+      </g>
+
+      <!-- Hab domes on surface -->
+      <g clip-path="url(#moonClip)">
+        <ellipse cx="230" cy="255" rx="12" ry="7" fill="rgba(0,212,255,.15)" stroke="rgba(0,212,255,.4)" stroke-width=".8"/>
+        <path d="M222 255 Q230 244 238 255" fill="none" stroke="rgba(0,212,255,.35)" stroke-width=".6"/>
+        <circle cx="230" cy="250" r="1.5" fill="var(--sig)" opacity=".8"/>
+
+        <ellipse cx="290" cy="300" rx="9" ry="5" fill="rgba(0,212,255,.12)" stroke="rgba(0,212,255,.3)" stroke-width=".6"/>
+        <path d="M284 300 Q290 293 296 300" fill="none" stroke="rgba(0,212,255,.3)" stroke-width=".5"/>
+        <circle cx="290" cy="296" r="1" fill="var(--sig)" opacity=".7"/>
+      </g>
+
+      <!-- Orbit ring -->
+      <ellipse cx="250" cy="250" rx="175" ry="50" fill="none" stroke="rgba(0,212,255,.08)" stroke-width=".5" transform="rotate(-20,250,250)"/>
+
+      <!-- Artemis ship silhouette -->
+      <g transform="translate(385,180) rotate(25)" opacity=".7">
+        <rect x="-2" y="-12" width="4" height="24" rx="2" fill="#C0C0D0"/>
+        <path d="M-6 -8 L0 -15 L6 -8" fill="none" stroke="#E0E0F0" stroke-width=".8"/>
+        <rect x="-8" y="-2" width="16" height="3" rx="1" fill="#A0A0B8"/>
+        <circle cx="0" cy="14" r="3" fill="rgba(0,212,255,.4)" filter="url(#mg2)"/>
+        <circle cx="0" cy="14" r="1.5" fill="var(--sig)"/>
+      </g>
+
+      <!-- SOT label on orbit -->
+      <text x="115" y="208" font-family="'JetBrains Mono',monospace" font-size="5" letter-spacing=".15em" fill="rgba(0,212,255,.35)" text-transform="uppercase" transform="rotate(-20,115,208)">ARTEMIS PATH</text>
+
+      <!-- Data overlay lines -->
+      <line x1="250" y1="108" x2="250" y2="80" stroke="rgba(0,212,255,.15)" stroke-width=".5"/>
+      <text x="250" y="75" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="5" fill="rgba(0,212,255,.4)">HYPE: 68%</text>
+      <line x1="395" y1="252" x2="430" y2="252" stroke="rgba(255,85,0,.15)" stroke-width=".5"/>
+      <text x="435" y="254" font-family="'JetBrains Mono',monospace" font-size="5" fill="rgba(255,85,0,.4)">THRESHOLD: 80%</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- LIVE METRICS -->
+<section class="section" id="metrics">
+<div class="container">
+  <div class="tag reveal"><span class="live-badge">Live · Monitoring</span></div>
+  <h2 class="section-title reveal">Lunar Content <em>Wave Tracker</em></h2>
+  <p class="reveal mt1" style="max-width:620px;">Il monitor traccia l'ondata mediatica lunare in tempo reale. Quando i segnali convergono — l'hype diventa una finestra di lancio. Non una strategia: un riflesso.</p>
+
+  <div class="g4 mt3">
+    <div class="metric-card reveal">
+      <div class="metric-val" id="hn">0</div>
+      <span class="metric-label">Monthly Articles<br>Lunar Missions</span>
+      <div class="metric-delta up">↑ 34% MoM</div>
+    </div>
+    <div class="metric-card reveal d1">
+      <div class="metric-val" id="hso">0</div>
+      <span class="metric-label">Social Mentions<br>Moon / Artemis</span>
+      <div class="metric-delta up">↑ 67% YoY</div>
+    </div>
+    <div class="metric-card reveal d2">
+      <div class="metric-val hot" id="hvi">0</div>
+      <span class="metric-label">YT Channels<br>Covering Luna</span>
+      <div class="metric-delta steady">→ Steady Growth</div>
+    </div>
+    <div class="metric-card reveal d3" style="border-color:rgba(0,255,135,.15);">
+      <div class="metric-val green" id="hsc">0%</div>
+      <span class="metric-label">Hype Score<br>Launch Threshold: 80%</span>
+      <div class="metric-delta up">↑ Active Climb</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- HYPE CHART -->
+<section class="section" id="chart">
+<div class="container">
+  <div class="tag reveal">Trend Analysis</div>
+  <h2 class="section-title reveal">Curva <span class="sig">dell'Hype</span></h2>
+
+  <div class="hype-monitor reveal mt3">
+    <div class="hud-corner tl" style="border-color:var(--sig);"></div>
+    <div class="hud-corner tr" style="border-color:var(--sig);"></div>
+    <div class="hud-corner bl" style="border-color:var(--sig);"></div>
+    <div class="hud-corner br" style="border-color:var(--sig);"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sig);margin-bottom:.3rem;">Status: Monitoring</div>
+        <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;text-transform:uppercase;">Lunar Content Wave Tracker</div>
+      </div>
+      <div id="mtime" class="live-badge">Live · Auto-refresh</div>
+    </div>
+
+    <div style="position:relative;">
+      <div class="hype-chart" id="hchart"></div>
+      <div class="chart-threshold" style="bottom:calc(80% + 1rem);">
+        <span class="chart-threshold-label">Launch Threshold — 80%</span>
+      </div>
+    </div>
+
+    <div class="chart-labels">
+      <span>Jan 24</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Jan 25</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Now</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SIGNAL MONITOR -->
+<section class="section" id="segnali">
+<div class="container">
+  <div class="tag reveal">Signal Detection</div>
+  <h2 class="section-title reveal">Segnali da <em>Monitorare</em></h2>
+  <p class="reveal mt1" style="max-width:640px;">Otto segnali critici. Quando il primo rosso si attiva, la finestra dell'hype si apre. Seeds of Tomorrow deve essere pronto — beta live, comunicato caricato, influencer briefati. La finestra dura 4–8 settimane.</p>
+
+  <div class="g2 mt3">
+    <div class="reveal">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lava);margin-bottom:1rem;">Segnali Primari · Trigger Diretti</div>
+      <div class="signal-list">
+        <div class="signal hot">
+          <div class="signal-status active"></div>
+          <div class="signal-text">Prima trasmissione live dalla superficie lunare</div>
+          <div class="signal-source">NASA / SpaceX</div>
+        </div>
+        <div class="signal hot">
+          <div class="signal-status waiting"></div>
+          <div class="signal-text">Prime immagini HD di un habitat lunare abitato</div>
+          <div class="signal-source">Artemis / ESA</div>
+        </div>
+        <div class="signal hot">
+          <div class="signal-status waiting"></div>
+          <div class="signal-text">Annuncio missione commerciale civile confermata</div>
+          <div class="signal-source">SpaceX / Blue Origin</div>
+        </div>
+        <div class="signal hot">
+          <div class="signal-status active"></div>
+          <div class="signal-text">SpaceX Starship Moon landing ufficializzato</div>
+          <div class="signal-source">SpaceX / FAA</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal d1">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--leaf);margin-bottom:1rem;">Segnali Secondari · Amplificatori</div>
+      <div class="signal-list">
+        <div class="signal ready">
+          <div class="signal-status triggered"></div>
+          <div class="signal-text">Documentario Luna in top 10 streaming globale</div>
+          <div class="signal-source">Netflix / Disney+</div>
+        </div>
+        <div class="signal ready">
+          <div class="signal-status active"></div>
+          <div class="signal-text">"Moon" trending su Google 3+ giorni consecutivi</div>
+          <div class="signal-source">Google Trends</div>
+        </div>
+        <div class="signal warm">
+          <div class="signal-status waiting"></div>
+          <div class="signal-text">Gioco spaziale entra top 10 su Steam</div>
+          <div class="signal-source">Steam / Epic</div>
+        </div>
+        <div class="signal warm">
+          <div class="signal-status waiting"></div>
+          <div class="signal-text">Ministero Istruzione menziona spazio nel curriculum</div>
+          <div class="signal-source">MIUR / EU Edu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- LAUNCH TIMELINE -->
+<section class="section" id="timeline">
+<div class="container">
+  <div class="tag reveal">Launch Protocol</div>
+  <h2 class="section-title reveal">Protocollo di <em>Lancio</em></h2>
+  <p class="reveal mt1" style="max-width:640px;">Il lancio non è un evento. È un riflesso condizionato. Tutto è pre-caricato: i materiali, gli influencer, la campagna. L'unica variabile è il timing — e il timing lo decide la Luna.</p>
+
+  <div class="launch-timeline mt3 reveal">
+    <div class="lt-event">
+      <div class="lt-when">T − 6 Mesi · Pre-Trigger</div>
+      <div class="lt-what">Beta Chiusa</div>
+      <div class="lt-desc">Il gioco è feature-complete. Tester selezionati da scuole partner Ingenium. Feedback loop attivo con docenti. Le metriche EdTech vengono calibrate. Fauno risponde. Il mondo funziona.</div>
+    </div>
+    <div class="lt-event">
+      <div class="lt-when">T − 3 Mesi · Pre-Caricamento</div>
+      <div class="lt-what">Campagna in Standby</div>
+      <div class="lt-desc">Tutti i materiali sono pronti: trailer, press kit, landing page, influencer educational già briefati. Comunicato stampa scritto con [DATA] da compilare. Canali social pre-caricati con 30 giorni di contenuti. Non si pubblica nulla.</div>
+    </div>
+    <div class="lt-event now">
+      <div class="lt-when">T − 0 · Trigger Attivato</div>
+      <div class="lt-what">Lancio Immediato</div>
+      <div class="lt-desc">Un segnale primario si attiva. Entro 4 ore: comunicato stampa. Entro 12 ore: post su tutti i canali. Entro 24 ore: trailer live. Entro 48 ore: influencer educational pubblicano. L'hype lunare è il nostro carburante. Non lo creiamo — lo cavalchiamo.</div>
+    </div>
+    <div class="lt-event future">
+      <div class="lt-when">T + 2 Settimane · Onda</div>
+      <div class="lt-what">Surf dell'Hype</div>
+      <div class="lt-desc">La finestra dell'hype dura 4–8 settimane. Contenuti giornalieri collegano le notizie lunari al gioco. Ogni missione Artemis diventa un aggiornamento in-game. La realtà alimenta la fiction. La fiction anticipa la realtà.</div>
+    </div>
+    <div class="lt-event future">
+      <div class="lt-when">T + 3 Mesi · Radicamento</div>
+      <div class="lt-what">Dalla Hype alla Sostanza</div>
+      <div class="lt-desc">L'hype si spegne — il prodotto resta. Le scuole iniziano l'anno scolastico con Seeds of Tomorrow. Il gioco non è più una novità: è un curriculum. La Luna era il punto di ingresso. Marte è la destinazione.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- STRATEGY -->
+<section class="section" id="strategia">
+<div class="container">
+  <div class="tag reveal">Strategia</div>
+  <h2 class="section-title reveal">Perché Funziona <span class="leaf">Così</span></h2>
+
+  <div class="g2 mt3">
+    <div class="card reveal">
+      <div class="hud-corner tl"></div>
+      <div class="hud-corner br"></div>
+      <div style="font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;text-transform:uppercase;margin-bottom:.8rem;">Timing > Budget</div>
+      <p style="font-size:.84rem;">Il momento giusto conta più del budget. Un gioco spaziale lanciato il giorno dell'allunaggio vale 100x lo stesso gioco lanciato un mese prima o dopo. Non competiamo con il budget dei AAA — competiamo con il timing.</p>
+    </div>
+    <div class="card sig reveal d1">
+      <div class="hud-corner tl" style="border-color:var(--sig);"></div>
+      <div class="hud-corner br" style="border-color:var(--sig);"></div>
+      <div style="font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;text-transform:uppercase;margin-bottom:.8rem;">Surfing, Non Swimming</div>
+      <p style="font-size:.84rem;">Non creiamo l'onda — la cavalchiamo. L'hype lunare arriverà indipendentemente da noi. Il nostro unico lavoro è essere in acqua quando arriva. Per questo il monitor esiste: non per prevedere, ma per reagire.</p>
+    </div>
+  </div>
+
+  <div class="strategy-box mt3 reveal">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--leaf);margin-bottom:.8rem;">Principio Operativo</div>
+    <p style="font-size:.92rem;color:var(--star);font-weight:400;">Il gioco deve essere in beta 3 mesi prima del trigger. Appena un segnale rosso si attiva — comunicato stampa immediato, campagna pre-caricata, influencer educational già briefati. La finestra di hype dura 4–8 settimane. Va surfata, non preparata durante.</p>
+  </div>
+
+  <div class="pullquote reveal mt4">"La Luna è il marketing. Marte è il prodotto. La Terra è il perché."</div>
+</div>
+</section>
+
+<!-- BUSINESS CONTEXT -->
+<section class="section" id="contesto">
+<div class="container">
+  <div class="tag reveal">Business Context</div>
+  <h2 class="section-title reveal">L'Ecosistema <em>Dietro</em></h2>
+
+  <div class="g3 mt3">
+    <div class="card reveal">
+      <div class="badge" style="margin-bottom:1rem;">Ingenium Group</div>
+      <p style="font-size:.84rem;">Scuole internazionali su territorio italiano. Il primo mercato di test. Gli studenti sono i beta tester naturali — non serve acquisizione, serve solo il gioco giusto al momento giusto.</p>
+    </div>
+    <div class="card sig reveal d1">
+      <div class="badge sig" style="margin-bottom:1rem;">UniversiData</div>
+      <p style="font-size:.84rem;">Il braccio AI dell'ecosistema. Fauno non è un personaggio — è un prototipo di prodotto. Il prompt engine non è una meccanica — è una feature replicabile. La tecnologia dietro il gioco diventa la tecnologia che si vende.</p>
+    </div>
+    <div class="card leaf reveal d2">
+      <div class="badge leaf" style="margin-bottom:1rem;">Seeds of Tomorrow</div>
+      <p style="font-size:.84rem;">Non è solo un gioco. È la vetrina. È la proof-of-concept. È il prodotto che dimostra cosa succede quando AI, narrativa ed educazione convergono. La prima foresta su Marte è la prima vendita a un'istituzione.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- CLOSING -->
+<section class="section" style="padding-bottom:6rem;">
+<div class="container" style="text-align:center;">
+  <div class="pullquote reveal" style="border-left:none;text-align:center;padding:0;box-shadow:none;max-width:700px;margin:0 auto;">
+    "Marte ha ora una foresta.<br>La foresta ha ora una mente.<br>Nessuno sa ancora se sono la stessa cosa."
+  </div>
+  <div class="mt3 reveal">
+    <a href="../index.html" style="font-family:'JetBrains Mono',monospace;font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;">← Torna alla Mappa dell'Universo</a>
+  </div>
+</div>
+</section>
+
+<footer>
+  <div class="footer-logo">SEEDS OF TOMORROW</div>
+  <div class="footer-sub">Moon Hype Monitor · Market Intelligence</div>
+  <div class="footer-links">
+    <a href="../index.html">Home</a>
+    <a href="storia.html">Storia</a>
+    <a href="personaggi.html">Personaggi</a>
+    <a href="gioco.html">Gioco</a>
+    <a href="fauno.html">Fauno AGI</a>
+    <a href="prompt.html">Prompt</a>
+    <a href="edtech.html">EdTech</a>
+  </div>
+</footer>
+
+<script src="../js/engine.js"></script>
+<script>
+// ═══ HYPE CHART ═══
+const heights=[12,15,18,14,20,22,19,25,23,28,24,30,26,35,32,38,34,40,36,45,42,50,48,55,52,60,58,65,70,68,72,75,78,80,76,82,85,88,86,90];
+const hchart=document.getElementById('hchart');
+heights.forEach((h,i)=>{
+  const b=document.createElement('div');
+  b.className='hype-bar';
+  if(h>78) b.classList.add('spike');
+  if(h>85) b.classList.add('critical');
+  b.style.height='0%';
+  hchart.appendChild(b);
+  // Animate in when visible
+  setTimeout(()=>{b.style.height=h+'%';},100+i*40);
+});
+
+// ═══ COUNTER ANIMATION ═══
+function animVal(el,target,suffix='',decimals=0){
+  let c=0;const step=target/55;
+  const ti=setInterval(()=>{
+    c=Math.min(c+step,target);
+    el.textContent=decimals>0?c.toFixed(decimals)+suffix:Math.round(c).toLocaleString()+suffix;
+    if(c>=target) clearInterval(ti);
+  },22);
+}
+
+const hypeObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      animVal(document.getElementById('hn'),47,'K');
+      animVal(document.getElementById('hso'),2300000,'');
+      animVal(document.getElementById('hvi'),890,'');
+      animVal(document.getElementById('hsc'),68,'%');
+      hypeObs.disconnect();
+    }
+  });
+},{threshold:.2});
+
+const metricsSection=document.getElementById('metrics');
+if(metricsSection) hypeObs.observe(metricsSection);
+
+// ═══ LIVE CLOCK ═══
+setInterval(()=>{
+  const mt=document.getElementById('mtime');
+  if(mt) mt.textContent=`Live · ${new Date().toLocaleTimeString('it-IT')}`;
+},1000);
+
+// ═══ SIGNAL PULSE EFFECT ═══
+// Randomly pulse active signals for "live" feel
+setInterval(()=>{
+  const active=document.querySelectorAll('.signal-status.active');
+  if(active.length){
+    const pick=active[Math.floor(Math.random()*active.length)];
+    pick.style.transform='scale(1.5)';
+    pick.style.transition='transform .3s';
+    setTimeout(()=>{pick.style.transform='scale(1)';},300);
+  }
+},3000);
+</script>
+</body>
+</html>

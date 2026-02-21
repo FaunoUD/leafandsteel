@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EdTech — Seeds of Tomorrow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="../css/core.css">
+<style>
+.semester{background:var(--panel);border:1px solid var(--glass);padding:2.5rem;position:relative;overflow:hidden;margin-bottom:1.5rem;transition:all .4s;}
+.semester:hover{transform:translateY(-2px);}
+.semester::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.semester.earth::before{background:linear-gradient(90deg,transparent,var(--lava),transparent);}
+.semester.moon::before{background:linear-gradient(90deg,transparent,var(--sig),transparent);}
+.semester.mars::before{background:linear-gradient(90deg,transparent,var(--leaf),transparent);}
+.sem-header{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;margin-bottom:1.5rem;}
+.sem-icon{font-size:2.5rem;}
+.sem-meta{flex:1;}
+.sem-period{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.3rem;}
+.sem-title{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;text-transform:uppercase;}
+.sem-subtitle{font-family:'Orbitron',monospace;font-size:.78rem;font-weight:600;text-transform:uppercase;margin-top:.2rem;color:var(--dust);}
+
+.classroom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--glass);}
+.classroom-item{background:var(--hull);padding:1.8rem;transition:background .3s;}
+.classroom-item:hover{background:rgba(9,14,26,.98);}
+.ci-title{font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;margin-bottom:.5rem;}
+.ci-desc{font-size:.82rem;color:var(--dust);line-height:1.75;}
+
+.impact-num{font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;line-height:1;}
+.impact-label{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:.3rem;}
+
+.subject-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;}
+
+#loader{position:fixed;inset:0;background:var(--void);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease;}
+.loader-ring{width:70px;height:70px;border:1px solid rgba(255,85,0,.15);border-top-color:#FF5500;border-radius:50%;animation:rotate-slow 1s linear infinite;margin-bottom:2rem;}
+.loader-text{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:#FF5500;text-transform:uppercase;}
+
+@media(max-width:900px){.classroom-grid{grid-template-columns:1fr;}.sem-header{flex-direction:column;}}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<div id="loader"><div class="loader-ring"></div><div class="loader-text">Loading EdTech...</div></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">SOT · EDTECH</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="storia.html">Storia</a></li>
+    <li><a href="personaggi.html">Personaggi</a></li>
+    <li><a href="gioco.html">Gioco</a></li>
+    <li><a href="fauno.html">Fauno AGI</a></li>
+    <li><a href="prompt.html">Prompt</a></li>
+    <li><a href="luna.html">Moon Monitor</a></li>
+  </ul>
+</nav>
+
+<section class="page-hero">
+  <div class="hero-content">
+    <div class="hero-tag">06 · EdTech</div>
+    <h1 class="hero-title"><span class="hero-title-main">Il Prodotto</span><span class="hero-title-sub">Educativo</span></h1>
+    <p class="hero-desc">Target primario: scuole private internazionali. La vena EdTech non è un add-on — è nella struttura del gioco. Un anno scolastico = una partita completa.</p>
+  </div>
+  <div class="hero-scroll"><span class="scroll-label">Scopri il modello</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- IMPACT NUMBERS -->
+<section class="section" id="impatto">
+<div class="container">
+  <div class="tag reveal">L'Opportunità</div>
+  <h2 class="section-title reveal">Numeri che <em>Contano</em></h2>
+
+  <div class="g4 mt3">
+    <div class="card reveal" style="text-align:center;">
+      <div class="impact-num" style="color:var(--lava);">9</div>
+      <div class="impact-label">Mesi di Gameplay<br>= 1 Anno Scolastico</div>
+    </div>
+    <div class="card sig reveal d1" style="text-align:center;">
+      <div class="impact-num" style="color:var(--sig);">12+</div>
+      <div class="impact-label">Materie Integrate<br>nel Curriculum</div>
+    </div>
+    <div class="card leaf reveal d2" style="text-align:center;">
+      <div class="impact-num" style="color:var(--leaf);">6</div>
+      <div class="impact-label">Finali Possibili<br>= 6 Tesine Diverse</div>
+    </div>
+    <div class="card reveal d3" style="text-align:center;">
+      <div class="impact-num" style="color:var(--gold);">∞</div>
+      <div class="impact-label">Dibattiti in Classe<br>dai Dati di Gioco</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- THREE SEMESTERS -->
+<section class="section" id="semestri">
+<div class="container">
+  <div class="tag reveal">L'Anno Scolastico</div>
+  <h2 class="section-title reveal">Tre <em>Semestri</em>, Tre Mondi</h2>
+
+  <div class="semester earth mt3 reveal">
+    <div class="sem-header">
+      <div class="sem-icon">🌍</div>
+      <div class="sem-meta">
+        <div class="sem-period" style="color:var(--lava);">Settembre – Novembre · Fase 1</div>
+        <div class="sem-title" style="color:var(--lava);">Terra · La Fuga</div>
+        <div class="sem-subtitle">Etica · Decision-Making · Filosofia</div>
+      </div>
+    </div>
+    <p style="font-size:.9rem;">Chi parte per primo? Come si gestisce il panico? Le scelte non hanno risposte giuste. Hanno conseguenze visibili mesi dopo. Gli studenti vivono il dilemma etico più antico dell'umanità: con risorse limitate, chi merita di sopravvivere?</p>
+    <p class="mt1" style="font-size:.86rem;color:var(--dust);">Il docente usa le scelte degli studenti come materiale didattico. "Il 67% della classe ha scelto di sacrificare l'EDEN Archive per 2.000 persone. Il 33% ha scelto i semi. Discutiamone." Nessuna risposta è sbagliata. Tutte hanno costi.</p>
+    <div class="subject-tags"><span class="badge">Filosofia</span><span class="badge">Etica</span><span class="badge">Scienze Politiche</span><span class="badge">Psicologia</span><span class="badge">Storia</span></div>
+  </div>
+
+  <div class="semester moon reveal">
+    <div class="sem-header">
+      <div class="sem-icon">🌕</div>
+      <div class="sem-meta">
+        <div class="sem-period" style="color:var(--sig);">Dicembre – Marzo · Fase 2</div>
+        <div class="sem-title" style="color:var(--sig);">Luna · La Colonia</div>
+        <div class="sem-subtitle">Urbanistica · Sociologia · Economia</div>
+      </div>
+    </div>
+    <p style="font-size:.9rem;">Come si costruisce una comunità da zero sotto pressione? Che governance si sceglie? Chi decide le razioni, chi ha accesso ai corridoi migliori, chi lavora e chi studia? Risorse limitate, troppe persone. L'utopia crolla in fretta.</p>
+    <p class="mt1" style="font-size:.86rem;color:var(--dust);">I dati di classe rivelano pattern culturali. Gli studenti italiani tendono a creare governi parlamentari. Gli americani preferiscono sistemi meritocratici. Gli scandinavi costruiscono welfare. Il dibattito che ne nasce vale più di qualsiasi lezione frontale.</p>
+    <div class="subject-tags"><span class="badge sig">Economia</span><span class="badge sig">Sociologia</span><span class="badge sig">Urbanistica</span><span class="badge sig">Matematica</span><span class="badge sig">Ingegneria</span></div>
+  </div>
+
+  <div class="semester mars reveal">
+    <div class="sem-header">
+      <div class="sem-icon">🔴</div>
+      <div class="sem-meta">
+        <div class="sem-period" style="color:var(--leaf);">Aprile – Giugno · Fase 3</div>
+        <div class="sem-title" style="color:var(--leaf);">Marte · Il Terraforming</div>
+        <div class="sem-subtitle">Biologia · Ecologia · Astrofisica</div>
+      </div>
+    </div>
+    <p style="font-size:.9rem;">Cosa serve davvero per abitare un pianeta? Reti fungine, batteri metanogeni, terraforming come laboratorio vivo. Gli studenti applicano concetti di biologia, chimica e fisica in un contesto che li rende immediatamente comprensibili. Non si studia la fotosintesi — la si programma.</p>
+    <p class="mt1" style="font-size:.86rem;color:var(--dust);">Il finale di ogni studente è diverso perché le scelte sono state diverse. Il Marte di uno studente ha foreste. Quello di un altro ha solo cupole. Confrontare i risultati è la tesina di fine anno più interessante che abbiano mai scritto.</p>
+    <div class="subject-tags"><span class="badge leaf">Biologia</span><span class="badge leaf">Astrofisica</span><span class="badge leaf">Chimica</span><span class="badge leaf">Ecologia</span><span class="badge leaf">AI & Tecnologia</span></div>
+  </div>
+</div>
+</section>
+
+<!-- CLASSROOM MODE -->
+<section class="section" id="classroom">
+<div class="container">
+  <div class="tag reveal">Classroom Mode</div>
+  <h2 class="section-title reveal">Il Docente <em>Vede Tutto</em></h2>
+
+  <div class="classroom-grid mt3">
+    <div class="classroom-item reveal">
+      <div class="ci-title">Dashboard Docente</div>
+      <div class="ci-desc">Vede le scelte di tutti gli studenti in real time. Può pausare il gioco per una discussione. Può assegnare scenari specifici. Può creare "eventi speciali" che colpiscono solo una parte della classe — simulando disuguaglianze o emergenze localizzate.</div>
+    </div>
+    <div class="classroom-item reveal d1">
+      <div class="ci-title">Dati Aggregati</div>
+      <div class="ci-desc">I dati di classe diventano materiale didattico. Confronta le scelte per età, nazionalità, genere, cultura. Chi ha sacrificato le piante per le persone? Chi ha scelto l'efficienza sulla biodiversità? I pattern emergono. Il dibattito si accende.</div>
+    </div>
+    <div class="classroom-item reveal d2">
+      <div class="ci-title">Finale = Tesina</div>
+      <div class="ci-desc">Il finale di ogni studente è il suo elaborato di fine anno. Ogni classe ha un Marte diverso. Ogni scelta ha lasciato traccia nel terreno virtuale. La difesa del proprio finale — perché hai fatto quelle scelte? — è la presentazione più autentica possibile.</div>
+    </div>
+  </div>
+
+  <div class="card mt3 reveal">
+    <div class="tag" style="margin-bottom:1rem;">Il Modello di Business Educativo</div>
+    <div class="g2">
+      <div>
+        <p style="font-size:.88rem;"><strong>Target primario:</strong> Scuole private internazionali. Ingenium Group ha già una rete di scuole sul territorio italiano con vocazione internazionale e tecnologica. Seeds of Tomorrow è il prodotto che trasforma la scuola in un laboratorio.</p>
+        <p class="mt1" style="font-size:.84rem;color:var(--dust);">Il pricing è per-scuola, per-anno. Include: licenze studente, dashboard docente, supporto curriculum, aggiornamenti stagionali che introducono eventi globali nel gioco.</p>
+      </div>
+      <div>
+        <p style="font-size:.88rem;"><strong>Vantaggio competitivo:</strong> Non esiste un prodotto EdTech che integri narrativa, game design e AI companion in un curriculum scolastico completo. Minecraft Education si avvicina — ma non ha una storia. Non ha un Fauno. Non ha la domanda impossibile.</p>
+        <p class="mt1" style="font-size:.84rem;color:var(--dust);">UniversiData è posizionata come centro R&D AI per education. Seeds of Tomorrow è la dimostrazione vivente di ciò che l'AI può fare quando incontra la narrazione.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NAV -->
+<section class="section" style="padding-bottom:4rem;">
+<div class="container" style="text-align:center;">
+  <div class="tag reveal" style="justify-content:center;">Continua</div>
+  <div class="g3 mt2">
+    <a href="prompt.html" class="card reveal" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--sig);">← 05 · Prompt</div><p style="font-size:.8rem;margin-top:.5rem;">La comunicazione</p></a>
+    <a href="../index.html" class="card reveal d1" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--lava);">◆ Mappa</div><p style="font-size:.8rem;margin-top:.5rem;">Universo</p></a>
+    <a href="luna.html" class="card reveal d2" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--leaf);">07 · Luna →</div><p style="font-size:.8rem;margin-top:.5rem;">Moon Hype Monitor</p></a>
+  </div>
+</div>
+</section>
+
+<footer><div class="footer-logo">SEEDS OF TOMORROW</div><div class="footer-sub">EdTech · v2.0</div>
+<div class="footer-links">
+    <a href="../index.html">Home</a>
+    <a href="storia.html">Storia</a>
+    <a href="personaggi.html">Personaggi</a>
+    <a href="gioco.html">Gioco</a>
+    <a href="fauno.html">Fauno AGI</a>
+    <a href="prompt.html">Prompt</a>
+    <a href="edtech.html">EdTech</a>
+    <a href="luna.html">Moon Monitor</a>
+  </div></footer>
+<script src="../js/engine.js"></script>
+</body>
+</html>

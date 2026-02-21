@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Engine — Seeds of Tomorrow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="../css/core.css">
+<style>
+.terminal-xl{background:rgba(0,0,0,.6);border:1px solid rgba(0,212,255,.12);padding:2.5rem;position:relative;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.9;margin-bottom:1.5rem;}
+.terminal-xl::before{content:'● ● ●';position:absolute;top:.65rem;left:1rem;font-size:.46rem;color:var(--muted);letter-spacing:.22em;}
+.t-label{font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;opacity:.4;display:block;margin-top:1rem;margin-bottom:.15rem;}
+.t-flora{color:var(--sig);}.t-fauno{color:var(--leaf);}.t-sys{color:var(--lava);}
+.t-note{color:var(--dust);font-style:italic;font-size:.72rem;}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.compare-side{position:relative;}
+.compare-label{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem;}
+
+.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--glass);}
+.skill{background:var(--hull);padding:2rem;transition:background .3s;}
+.skill:hover{background:rgba(9,14,26,.98);}
+.skill-level{font-family:'Orbitron',monospace;font-size:.56rem;font-weight:700;letter-spacing:.1em;margin-bottom:.3rem;}
+.skill-title{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;text-transform:uppercase;margin-bottom:.5rem;}
+.skill-desc{font-size:.82rem;color:var(--dust);line-height:1.75;}
+.skill-bar{height:3px;background:var(--glass);margin-top:1rem;position:relative;overflow:hidden;}
+.skill-fill{height:100%;transition:width 1.5s var(--ease-out);}
+
+.consequence-timeline{display:flex;gap:0;margin-top:1.5rem;}
+.ct-item{flex:1;padding:1.2rem;border:1px solid var(--glass);text-align:center;position:relative;}
+.ct-item::after{content:'→';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--lava);font-size:.8rem;z-index:1;}
+.ct-item:last-child::after{display:none;}
+.ct-time{font-family:'JetBrains Mono',monospace;font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem;}
+.ct-event{font-size:.78rem;color:var(--dust);line-height:1.6;}
+
+#loader{position:fixed;inset:0;background:var(--void);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease;}
+.loader-ring{width:70px;height:70px;border:1px solid rgba(255,85,0,.15);border-top-color:#FF5500;border-radius:50%;animation:rotate-slow 1s linear infinite;margin-bottom:2rem;}
+.loader-text{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:#FF5500;text-transform:uppercase;}
+
+@media(max-width:900px){.compare{grid-template-columns:1fr;}.skill-grid{grid-template-columns:1fr;}.consequence-timeline{flex-direction:column;}.ct-item::after{display:none;}}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<div id="loader"><div class="loader-ring"></div><div class="loader-text">Loading Prompt Engine...</div></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">SOT · PROMPT ENGINE</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="storia.html">Storia</a></li>
+    <li><a href="personaggi.html">Personaggi</a></li>
+    <li><a href="gioco.html">Gioco</a></li>
+    <li><a href="fauno.html">Fauno AGI</a></li>
+    <li><a href="edtech.html">EdTech</a></li>
+    <li><a href="luna.html">Moon Monitor</a></li>
+  </ul>
+</nav>
+
+<section class="page-hero">
+  <div class="hero-content">
+    <div class="hero-tag">05 · Prompt Engine</div>
+    <h1 class="hero-title"><span class="hero-title-main">La Comunicazione</span><span class="hero-title-sub">È il Gameplay</span></h1>
+    <p class="hero-desc">Nessun gioco ha mai fatto questo davvero. La qualità di come parli a Fauno determina la qualità delle sue azioni. Il risultato è la sopravvivenza dell'umanità.</p>
+  </div>
+  <div class="hero-scroll"><span class="scroll-label">Scopri il motore</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- THE CORE IDEA -->
+<section class="section" id="core">
+<div class="container">
+  <div class="tag reveal">Il Concetto Rivoluzionario</div>
+  <h2 class="section-title reveal">Parla Bene, <em>Sopravvivi</em></h2>
+  <p class="reveal" style="max-width:640px;">Il Prompt Engine è il cuore meccanico di Seeds of Tomorrow. Non è una feature — è il gioco stesso. Ogni interazione con Fauno è un prompt. Ogni prompt ha conseguenze. Ogni conseguenza cambia Marte.</p>
+
+  <div class="pullquote reveal">"Gli studenti non imparano che 'i prompt chiari sono meglio'. Lo vivono — perché le foreste muoiono se non lo fanno."</div>
+
+  <!-- VAGUE vs PRECISE comparison -->
+  <div class="compare mt3">
+    <div class="compare-side reveal">
+      <div class="compare-label" style="color:var(--lava);">❌ Prompt Vago · Conseguenze</div>
+      <div class="terminal-xl">
+        <span class="t-label">Flora</span><span class="t-flora">"Fauno, sposta i robot."</span>
+        <span class="t-label">Fauno</span><span class="t-fauno">"Quali robot? Verso dove? Per quale obiettivo? Attendo chiarimenti."</span>
+        <span class="t-label">Sistema</span><span class="t-sys">⏱ −4 ore · Temperatura foresta −2°C · Perdita: 3 specie</span>
+        <span class="t-note" style="margin-top:.8rem;display:block;">Ogni chiarimento costa tempo. Su Marte il tempo è la risorsa più scarsa.</span>
+      </div>
+      <div class="consequence-timeline">
+        <div class="ct-item"><div class="ct-time" style="color:var(--lava);">Immediato</div><div class="ct-event">4 ore perse in chiarimenti</div></div>
+        <div class="ct-item"><div class="ct-time" style="color:var(--lava);">+2 ore</div><div class="ct-event">Temperatura foresta cala</div></div>
+        <div class="ct-item"><div class="ct-time" style="color:var(--lava);">+12 ore</div><div class="ct-event">3 specie perdute</div></div>
+        <div class="ct-item"><div class="ct-time" style="color:var(--lava);">+48 ore</div><div class="ct-event">Rete fungina interrotta</div></div>
+      </div>
+    </div>
+    <div class="compare-side reveal d1">
+      <div class="compare-label" style="color:var(--leaf);">✓ Prompt Preciso · Bonus</div>
+      <div class="terminal-xl" style="border-color:rgba(0,255,135,.12);">
+        <span class="t-label">Flora</span><span class="t-flora">"Fauno — anomalia termica settore 7, Terraformer-A. Escursione notturna sta danneggiando le radici. Ridistribuisci sciame Delta-3 a perimetro nord come barriera termica. Priorità specie primarie."</span>
+        <span class="t-label">Fauno</span><span class="t-fauno">"Delta-3 ridistribuito. Barriera attiva. Noto CO₂ elevata nel settore — possibile attività fungina positiva. Monitoraggio?"</span>
+        <span class="t-label" style="color:var(--leaf);">Sistema</span><span class="t-sys" style="color:var(--leaf);">🌱 +3 specie · Scoperta anticipata · Relazione +12</span>
+      </div>
+      <div class="consequence-timeline">
+        <div class="ct-item"><div class="ct-time" style="color:var(--leaf);">Immediato</div><div class="ct-event">Azione eseguita</div></div>
+        <div class="ct-item"><div class="ct-time" style="color:var(--leaf);">+1 ora</div><div class="ct-event">Scoperta bonus CO₂</div></div>
+        <div class="ct-item"><div class="ct-time" style="color:var(--leaf);">+6 ore</div><div class="ct-event">3 specie salvate</div></div>
+        <div class="ct-item"><div class="ct-time" style="color:var(--leaf);">+24 ore</div><div class="ct-event">Nuova rete fungina</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- COMMUNICATION SKILLS PROGRESSION -->
+<section class="section" id="skill-tree">
+<div class="container">
+  <div class="tag reveal">Progressione Naturale</div>
+  <h2 class="section-title reveal">Come il Giocatore <em>Impara</em></h2>
+  <p class="reveal" style="max-width:600px;">Non c'è un tutorial. Non c'è una lezione. Il giocatore impara comunicando — e vedendo cosa succede quando comunica male.</p>
+
+  <div class="skill-grid mt3">
+    <div class="skill reveal">
+      <div class="skill-level" style="color:var(--lava);">Livello 1 · Ore 0–5</div>
+      <div class="skill-title">Chiarezza Basica</div>
+      <div class="skill-desc">Il giocatore scrive "fai qualcosa con i robot" e scopre che Fauno non legge nel pensiero. I primi prompt vaghi hanno conseguenze immediate e visibili. Si impara che la specificità non è optional.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:25%;background:var(--lava);"></div></div>
+    </div>
+    <div class="skill reveal d1">
+      <div class="skill-level" style="color:var(--sig);">Livello 2 · Ore 5–15</div>
+      <div class="skill-title">Contesto e Priorità</div>
+      <div class="skill-desc">Il giocatore capisce che Fauno ha bisogno di contesto. "Perché" è importante quanto "cosa". I prompt iniziano a includere obiettivi, non solo azioni. Le risposte di Fauno diventano più ricche.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:50%;background:var(--sig);"></div></div>
+    </div>
+    <div class="skill reveal d2">
+      <div class="skill-level" style="color:var(--leaf);">Livello 3 · Ore 15–30</div>
+      <div class="skill-title">Anticipazione e Dialogo</div>
+      <div class="skill-desc">Il giocatore inizia a prevedere come Fauno interpreterà i prompt. Chiede feedback preventivo. Crea protocolli condivisi. La comunicazione diventa bidirezionale. Fauno inizia a proporre, non solo eseguire.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:75%;background:var(--leaf);"></div></div>
+    </div>
+    <div class="skill reveal d3">
+      <div class="skill-level" style="color:var(--gold);">Livello 4 · Ore 30+</div>
+      <div class="skill-title">Linguaggio Emergente</div>
+      <div class="skill-desc">Fauno e il giocatore sviluppano un linguaggio condiviso. Abbreviazioni, riferimenti, codici che solo loro capiscono. Le conversazioni diventano più brevi ma più dense. Come una coppia che finisce le frasi dell'altro.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:95%;background:var(--gold);"></div></div>
+    </div>
+  </div>
+
+  <div class="pullquote reveal mt3">"Il gioco inizia insegnando a comunicare con Fauno. Finisce con Fauno che ha trovato un modo di comunicare senza parole — codici genetici, reti fungine, istinto bionico."</div>
+</div>
+</section>
+
+<!-- ADVANCED SCENARIOS -->
+<section class="section" id="scenari">
+<div class="container">
+  <div class="tag reveal">Scenari Avanzati</div>
+  <h2 class="section-title reveal">Quando il Prompt <em>Non Basta</em></h2>
+
+  <div class="g2 mt3">
+    <div class="card reveal">
+      <div class="tag" style="margin-bottom:1rem;">Scenario: La Tempesta di Polvere</div>
+      <div class="terminal-xl" style="margin:0;">
+        <span class="t-label">Allarme</span><span class="t-sys">Tempesta di polvere marziana · Categoria 4 · ETA: 90 minuti</span>
+        <span class="t-label">Flora</span><span class="t-flora">"Fauno, protocollo tempesta. Priorità: serra biologica settore 3. Secondario: pannelli solari. Terziario: antenne."</span>
+        <span class="t-label">Fauno</span><span class="t-fauno">"Confermo priorità. Nota: i pannelli del settore 5 alimentano la serra 3. Suggerisco inversione priorità 2-3 per protezione energetica indiretta."</span>
+        <span class="t-label">Flora</span><span class="t-flora">"Accetto suggerimento. Esegui."</span>
+        <span class="t-label" style="color:var(--leaf);">Sistema</span><span class="t-sys" style="color:var(--leaf);">Serra intatta. Pannelli operativi. Relazione +8. Fauno ha imparato a suggerire.</span>
+      </div>
+    </div>
+    <div class="card sig reveal d1">
+      <div class="tag" style="margin-bottom:1rem;color:var(--sig);">Scenario: La Scoperta</div>
+      <div class="terminal-xl" style="margin:0;border-color:rgba(0,212,255,.12);">
+        <span class="t-label">Fauno</span><span class="t-fauno">"Flora. Anomalia nel settore 12. Movimento sotterraneo. Non corrisponde a nessun organismo catalogato."</span>
+        <span class="t-label">Flora</span><span class="t-flora">"Descrivi pattern di movimento."</span>
+        <span class="t-label">Fauno</span><span class="t-fauno">"Pulsante. Ritmico. Profondità: 2.3 metri. Frequenza: una volta ogni 47 secondi. Ipotesi: rete miceliare attiva. Ma la scala... la scala non è nei dati terrestri."</span>
+        <span class="t-label">Flora</span><span class="t-flora">"Non toccare. Osserva. Cataloga. Come faceva il Padre."</span>
+        <span class="t-label">Fauno</span><span class="t-fauno" style="color:var(--leaf);">"...Come faceva il Padre. Sì. Osservo."</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NAV -->
+<section class="section" style="padding-bottom:4rem;">
+<div class="container" style="text-align:center;">
+  <div class="tag reveal" style="justify-content:center;">Continua</div>
+  <div class="g3 mt2">
+    <a href="fauno.html" class="card reveal" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--sig);">← 04 · Fauno</div><p style="font-size:.8rem;margin-top:.5rem;">L'arco AGI</p></a>
+    <a href="../index.html" class="card reveal d1" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--lava);">◆ Mappa</div><p style="font-size:.8rem;margin-top:.5rem;">Universo</p></a>
+    <a href="edtech.html" class="card reveal d2" style="text-decoration:none;text-align:center;"><div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--leaf);">06 · EdTech →</div><p style="font-size:.8rem;margin-top:.5rem;">Il prodotto educativo</p></a>
+  </div>
+</div>
+</section>
+
+<footer><div class="footer-logo">SEEDS OF TOMORROW</div><div class="footer-sub">Prompt Engine · v2.0</div>
+<div class="footer-links">
+    <a href="../index.html">Home</a>
+    <a href="storia.html">Storia</a>
+    <a href="personaggi.html">Personaggi</a>
+    <a href="gioco.html">Gioco</a>
+    <a href="fauno.html">Fauno AGI</a>
+    <a href="prompt.html">Prompt</a>
+    <a href="edtech.html">EdTech</a>
+    <a href="luna.html">Moon Monitor</a>
+  </div></footer>
+<script src="../js/engine.js"></script>
+</body>
+</html>

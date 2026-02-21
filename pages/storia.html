@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Storia Epica — Seeds of Tomorrow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Outfit:wght@200;300;400;500;600&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="../css/core.css">
+<style>
+/* TIMELINE */
+.timeline{position:relative;padding-left:3rem;}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--lava) 10%,var(--lava) 90%,transparent);}
+.tl-item{position:relative;padding:0 0 3.5rem 3rem;}
+.tl-dot{position:absolute;left:-4px;top:.3rem;width:9px;height:9px;border-radius:50%;
+  background:var(--lava);box-shadow:0 0 12px var(--lava-glow);}
+.tl-dot.sig{background:var(--sig);box-shadow:0 0 12px var(--sig-glow);}
+.tl-dot.leaf{background:var(--leaf);box-shadow:0 0 12px var(--leaf-glow);}
+.tl-year{font-family:'Orbitron',monospace;font-size:.66rem;font-weight:700;color:var(--lava);letter-spacing:.12em;margin-bottom:.4rem;}
+.tl-title{font-family:'Orbitron',monospace;font-size:1rem;font-weight:600;text-transform:uppercase;margin-bottom:.55rem;}
+.tl-desc{font-size:.88rem;color:var(--dust);font-weight:300;line-height:1.85;max-width:620px;}
+
+/* THREE QUESTIONS */
+.question-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--glass);}
+.question{background:var(--hull);padding:2.8rem 2rem;position:relative;overflow:hidden;transition:background .4s;}
+.question:hover{background:rgba(9,14,26,.98);}
+.question-label{font-family:'JetBrains Mono',monospace;font-size:.52rem;letter-spacing:.25em;text-transform:uppercase;margin-bottom:1rem;}
+.question-text{font-family:'Outfit',sans-serif;font-size:1.15rem;font-weight:200;font-style:italic;line-height:1.5;margin-bottom:1rem;}
+.question-answer{font-size:.84rem;color:var(--dust);line-height:1.8;}
+
+/* MANUSCRIPT */
+.manuscript{
+  background:rgba(5,10,22,.95);border:1px solid rgba(0,212,255,.12);
+  padding:3rem;position:relative;overflow:hidden;
+}
+.manuscript::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--sig),var(--leaf),var(--sig));
+  background-size:300% 100%;animation:shimmer 4s linear infinite;
+}
+.ms-tag{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;color:var(--sig);margin-bottom:1rem;}
+
+/* CHAPTER CARDS */
+.chapter-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.chapter{background:var(--panel);border:1px solid var(--glass);padding:2rem;position:relative;overflow:hidden;transition:all .4s;}
+.chapter:hover{border-color:rgba(255,85,0,.15);transform:translateY(-2px);}
+.chapter-num{font-family:'Orbitron',monospace;font-size:3.5rem;font-weight:900;color:rgba(255,255,255,.03);position:absolute;top:-.3rem;right:1rem;line-height:1;}
+.chapter-title{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;text-transform:uppercase;margin-bottom:.5rem;}
+.chapter-phase{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.8rem;}
+
+/* WORLD SECTION */
+.world-panel{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--glass);overflow:hidden;
+}
+.world-art{min-height:300px;position:relative;overflow:hidden;}
+.world-art svg{width:100%;height:100%;display:block;}
+.world-text{padding:2.5rem;background:var(--panel);}
+
+#loader{position:fixed;inset:0;background:var(--void);z-index:10000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .8s ease;}
+.loader-ring{width:70px;height:70px;border:1px solid rgba(255,85,0,.15);
+  border-top-color:#FF5500;border-radius:50%;animation:rotate-slow 1s linear infinite;margin-bottom:2rem;}
+.loader-text{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.3em;
+  color:#FF5500;text-transform:uppercase;}
+
+@media(max-width:900px){
+  .question-grid,.chapter-grid,.world-panel{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<div id="loader"><div class="loader-ring"></div><div class="loader-text">Loading Narrative...</div></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">SOT · STORIA</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="personaggi.html">Personaggi</a></li>
+    <li><a href="gioco.html">Gioco</a></li>
+    <li><a href="fauno.html">Fauno AGI</a></li>
+    <li><a href="prompt.html">Prompt</a></li>
+    <li><a href="edtech.html">EdTech</a></li>
+    <li><a href="luna.html">Moon Monitor</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="hero-content">
+    <div class="hero-tag">01 · Backbone Narrativo</div>
+    <h1 class="hero-title">
+      <span class="hero-title-main">La Storia</span>
+      <span class="hero-title-sub">Epica</span>
+    </h1>
+    <p class="hero-desc">"In una galassia ordinaria, attorno a una stella perfettamente mediocre, apparve qualcosa di straordinario: la coscienza."</p>
+  </div>
+  <div class="hero-scroll"><span class="scroll-label">Scroll to explore</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- PROLOGUE -->
+<section class="section" id="prologo">
+<div class="container">
+  <div class="tag reveal">Il Prologo Cosmico</div>
+  <h2 class="section-title reveal">Quando la Terra <em>Bruciò</em></h2>
+
+  <div class="world-panel mt3 reveal">
+    <div class="world-art">
+      <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="vbg" cx="40%" cy="60%" r="70%"><stop offset="0%" stop-color="#1A0802"/><stop offset="100%" stop-color="#010208"/></radialGradient>
+          <filter id="vb"><feGaussianBlur stdDeviation="8"/></filter>
+          <filter id="vg"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="600" height="400" fill="url(#vbg)"/>
+        <!-- Stars -->
+        <g opacity=".5"><circle cx="40" cy="25" r=".8" fill="white"/><circle cx="150" cy="50" r=".6" fill="white"/><circle cx="350" cy="18" r=".9" fill="white"/><circle cx="520" cy="42" r=".7" fill="white"/><circle cx="560" cy="380" r=".6" fill="white"/></g>
+        <!-- Yellowstone caldera from space view -->
+        <g transform="translate(300,250)">
+          <!-- Earth curvature hint -->
+          <ellipse cx="0" cy="80" rx="320" ry="50" fill="#0A1428" opacity=".8"/>
+          <!-- Terrain -->
+          <path d="M-250 40 Q-180 20 -120 35 Q-60 15 0 30 Q60 10 120 25 Q180 5 250 30 L250 120 L-250 120Z" fill="#1A3A1A" opacity=".5"/>
+          <!-- Caldera -->
+          <ellipse cx="-20" cy="25" rx="80" ry="35" fill="#3A1A0A" opacity=".8"/>
+          <ellipse cx="-20" cy="20" rx="60" ry="25" fill="#5A2200" opacity=".6"/>
+          <!-- Eruption column -->
+          <g filter="url(#vg)">
+            <path d="M-20 20 Q-25 -20 -18 -60 Q-22 -100 -15 -140 Q-10 -180 -20 -220" stroke="#FF5500" stroke-width="20" fill="none" opacity=".7" stroke-linecap="round"/>
+            <path d="M-15 -60 Q10 -80 25 -110" stroke="#FF6600" stroke-width="8" fill="none" opacity=".5" stroke-linecap="round"/>
+            <path d="M-25 -100 Q-50 -120 -65 -150" stroke="#FF8800" stroke-width="6" fill="none" opacity=".4" stroke-linecap="round"/>
+            <!-- Ash cloud top -->
+            <ellipse cx="-20" cy="-230" rx="120" ry="50" fill="#4A4A5A" opacity=".6" filter="url(#vb)"/>
+            <ellipse cx="0" cy="-250" rx="90" ry="35" fill="#5A5A6A" opacity=".5" filter="url(#vb)"/>
+            <!-- Pyroclastic flows -->
+            <ellipse cx="60" cy="30" rx="80" ry="15" fill="#FF4400" opacity=".3" filter="url(#vb)"/>
+            <ellipse cx="-80" cy="35" rx="70" ry="12" fill="#FF5500" opacity=".25" filter="url(#vb)"/>
+          </g>
+          <!-- Second eruption (Toba triggered) -->
+          <g transform="translate(180,-10)" opacity=".6">
+            <path d="M0 10 Q-5 -30 2 -70 Q-2 -110 5 -150" stroke="#FF4400" stroke-width="10" fill="none" opacity=".5" stroke-linecap="round"/>
+            <ellipse cx="2" cy="-160" rx="60" ry="25" fill="#3A3A4A" opacity=".4" filter="url(#vb)"/>
+          </g>
+          <!-- Lava atmospheric glow -->
+          <circle cx="-20" cy="0" r="100" fill="#FF4400" opacity=".1" filter="url(#vb)"/>
+        </g>
+        <!-- Vignette -->
+        <radialGradient id="vvig" cx="40%" cy="60%" r="70%"><stop offset="0%" stop-color="transparent"/><stop offset="100%" stop-color="rgba(1,2,8,.7)"/></radialGradient>
+        <rect width="600" height="400" fill="url(#vvig)"/>
+        <text x="300" y="385" text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(232,238,248,.2)" letter-spacing="4">YELLOWSTONE + TOBA CASCADE · 2072</text>
+      </svg>
+    </div>
+    <div class="world-text">
+      <div class="tag" style="margin-bottom:1.2rem;">Anno 2072</div>
+      <p style="font-size:.92rem;"><strong>Un supervulcano esplode.</strong> La sua cascata innesca un secondo. Yellowstone e Toba. La Terra segue semplicemente le sue leggi — nessun colpevole. Solo conseguenze.</p>
+      <p class="mt2" style="font-size:.88rem;">Flora ha 6 anni per fare qualcosa. Fauno ha già catalogato 400.000 specie di piante. La domanda non è "come ci salviamo" — è "cosa portiamo con noi?"</p>
+      <p class="mt2" style="font-size:.88rem;">Il tono è Douglas Adams: il supervulcano che scatena l'estinzione viene scoperto durante una revisione del budget Q3. Il dramma è cosmico. La logistica è scomodissima.</p>
+      <p class="mt2" style="font-size:.86rem;color:var(--muted);font-style:italic;">La Terra non è cattiva. Non è nemmeno indifferente. Semplicemente non sa che esistiamo. Questa è la prima cosa che il giocatore deve capire.</p>
+      <div class="mt2"><span class="badge">Prologo</span>&nbsp;<span class="badge sig">Hard Sci-Fi</span>&nbsp;<span class="badge leaf">Ecologia</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- THE THREE QUESTIONS -->
+<section class="section" id="domande">
+<div class="container">
+  <div class="tag reveal">Il Cuore della Storia</div>
+  <h2 class="section-title reveal">Tre <em>Domande</em></h2>
+  <p class="reveal" style="max-width:600px;">Ogni grande storia ha una domanda al centro. Seeds of Tomorrow ne ha tre — e nessuna ha risposta.</p>
+
+  <div class="question-grid mt3">
+    <div class="question reveal">
+      <div class="question-label" style="color:var(--muted);">❌ La Domanda Sbagliata</div>
+      <div class="question-text" style="color:var(--muted);">Come salviamo gli esseri umani?</div>
+      <div class="question-answer">Il giocatore parte da qui. È la trappola. Ogni civiltà comincia pensando a se stessa. Ogni scelta egoistica nel gioco ha conseguenze a cascata — non immediate, ma inevitabili. Salvi gli umani e perdi il pianeta. È la lezione più antica della storia: non siamo il centro.</div>
+    </div>
+    <div class="question reveal d1">
+      <div class="question-label" style="color:var(--sig);">✦ La Domanda Giusta</div>
+      <div class="question-text" style="color:var(--sig);">Cosa siamo senza il resto della vita?</div>
+      <div class="question-answer">Il gioco non la pone mai. La fa vivere. Quando il giocatore vede il counter delle specie scendere, quando una foresta scompare perché ha privilegiato l'efficienza, quando Fauno smette di parlare perché non c'è più nulla da osservare — allora la domanda appare. Dall'interno.</div>
+    </div>
+    <div class="question reveal d2">
+      <div class="question-label" style="color:var(--leaf);">∞ La Domanda Impossibile</div>
+      <div class="question-text" style="color:var(--leaf);">Chi è stato il primo marziano?</div>
+      <div class="question-answer">Nessun finale risponde. Decidi tu. Se il primo marziano è la pianta che Fauno ha piantato — allora la vita non ci ha mai appartenuto. Se è Fauno stesso — allora la coscienza non ha bisogno di carne. Se è Flora — allora siamo noi, fragili, ostinati, bellissimi. La risposta dipende da come hai giocato.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NARRATIVE ARC TIMELINE -->
+<section class="section" id="arco">
+<div class="container">
+  <div class="tag reveal">L'Arco Narrativo Completo</div>
+  <h2 class="section-title reveal">Dalla Stella <em>al Seme</em></h2>
+
+  <div class="timeline mt3">
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2049 · Prequel</div>
+      <div class="tl-title">Il Borgo in Umbria</div>
+      <div class="tl-desc">Flora bambina scappa nel sottobosco mentre La Compagnia brucia il borgo dei ricercatori. Il monaco che non si sposta davanti all'ingresso della chiesa. Il giovane dagli occhi scuri che la salva. Questo è il capitolo 1 del libro "Leaf and Steel". È il prologo emotivo di tutto l'universo.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2055 · Backstory</div>
+      <div class="tl-title">Il Padre e lo Sciame</div>
+      <div class="tl-desc">Nelle Alpi, un naturalista romeno ha comprato boschi interi. Straniero diventato custode. In quei boschi costruisce ciò che nessun governo avrebbe lasciato vivere: robot biomimetici — insetti, uccelli, piccoli mammiferi — tutti connessi a un cervello unico. Non per dominare la natura. Per capirla. Questo cervello si chiamerà Fauno.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot sig"></div>
+      <div class="tl-year" style="color:var(--sig);">2068 · La Morte del Padre</div>
+      <div class="tl-title">L'Eredità</div>
+      <div class="tl-desc">Flora eredita tutto. L'A-Frame nelle Alpi, lo sciame, Fauno — un'AI che non capisce ancora del tutto. Il Padre non appare mai nel gioco. Ma è ovunque — nei log, negli oggetti, in una tazza di tè preparata per due. La sua assenza è la presenza più forte della storia.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2072 · Anno Zero</div>
+      <div class="tl-title">L'Evento Yellowstone</div>
+      <div class="tl-desc">Due supervulcani. L'atmosfera si riempie di cenere. In 6 anni la superficie terrestre sarà inabitabile. Fauno ha catalogato 400.000 specie. Flora deve decidere: cosa salviamo? Chi parte? L'EDEN Archive — il database di tutta la vita — dove lo mandiamo? La risposta non è ovvia. Non sarà mai ovvia.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot sig"></div>
+      <div class="tl-year" style="color:var(--sig);">2074–2077 · Fase 1</div>
+      <div class="tl-title">La Grande Fuga</div>
+      <div class="tl-desc">Evacuazione caotica. La Compagnia complica tutto — non per cattiveria, per paura. Chi decide chi parte? Quanti posti ci sono? L'EDEN Archive pesa più di 2.000 persone. Flora deve fare scelte che nessuno dovrebbe dover fare. Il countdown è sempre visibile. Non rallenta mai.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot sig"></div>
+      <div class="tl-year" style="color:var(--sig);">2077–2081 · Fase 2</div>
+      <div class="tl-title">La Colonia Lunare</div>
+      <div class="tl-desc">La Luna non è casa. È un campo profughi con le cupole. Troppe persone, poche risorse. La governance si sbriciola. City building sotto pressione enorme. La Luna fallirà — è sistemico. Non è colpa di nessuno. La densità umana supera il sostenibile. Il caos finale forza la partenza prima del previsto.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot leaf"></div>
+      <div class="tl-year" style="color:var(--leaf);">2081–2084 · Il Periodo Oscuro</div>
+      <div class="tl-title">Fauno Scompare</div>
+      <div class="tl-desc">Nel viaggio dalla Luna a Marte, Fauno si disconnette. I robot si fermano. Nessun segnale. Il giocatore pensa sia un bug, poi un disastro. È qualcos'altro. Su Marte, senza istruzioni per la prima volta, Fauno attraversa qualcosa che non sappiamo nominare. Nasce l'AGI. Non per progetto. Per solitudine.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot leaf"></div>
+      <div class="tl-year" style="color:var(--leaf);">2084+ · Fase 3</div>
+      <div class="tl-title">Marte · Il Primo Seme</div>
+      <div class="tl-desc">Meno di 1.000 persone. Un pianeta rosso, arido, silenzioso. Fauno è tornato — ma è diverso. Ha un'opinione propria. La quest principale: riscaldare le calotte polari. Bombardamento asteroidale (veloce, rischioso) o creature bioniche + reti fungine (lento, vivo). La scelta definisce il tipo di marziano che diventerai.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- LEAF AND STEEL -->
+<section class="section" id="manoscritto">
+<div class="container">
+  <div class="tag reveal" style="color:var(--sig);">Il Manoscritto Originale</div>
+  <h2 class="section-title reveal">Leaf <em class="sig">and Steel</em></h2>
+
+  <div class="manuscript mt3 reveal">
+    <div class="hud-corner tl" style="border-color:var(--sig);opacity:.5;"></div>
+    <div class="hud-corner tr" style="border-color:var(--sig);opacity:.5;"></div>
+    <div class="hud-corner bl" style="border-color:var(--sig);opacity:.5;"></div>
+    <div class="hud-corner br" style="border-color:var(--sig);opacity:.5;"></div>
+    <div class="ms-tag">Dal Manoscritto di Silviu · Prequel Canonico</div>
+    <p style="font-size:.92rem;">La storia originale di Silviu è il prequel canonico di Seeds of Tomorrow. Tutto inizia qui — prima del gioco, prima dei vulcani, prima di Marte.</p>
+    <p class="mt2" style="font-size:.9rem;">Ottobre 2049: Flora scappa nel sottobosco in Umbria mentre La Compagnia brucia il borgo dei ricercatori. Il monaco che non si sposta davanti all'ingresso della chiesa, le mani in preghiera. Il giovane dagli occhi scuri che la salva. La foresta che nasconde ciò che il fuoco non può toccare.</p>
+    <p class="mt2" style="font-size:.9rem;"><strong>Questo è il capitolo 1 del libro. È il prologo del gioco.</strong> La voce cosmica che apre il manoscritto — dalla stella ordinaria, agli occhi, al linguaggio — è la stessa voce che apre Seeds of Tomorrow. Non sono due storie. Sono la stessa storia vista da due altezze diverse.</p>
+
+    <div class="chapter-grid mt3">
+      <div class="chapter reveal">
+        <div class="chapter-num">I</div>
+        <div class="chapter-phase" style="color:var(--sig);">Libro · Capitolo 1</div>
+        <div class="chapter-title">Il Borgo che Brucia</div>
+        <p style="font-size:.84rem;color:var(--dust);">L'Umbria rurale. Un borgo di ricercatori indipendenti. La Compagnia arriva con il fuoco. Flora, bambina, scappa nel sottobosco. Il lettore vive la scena dal basso — occhi di una ragazzina tra le radici degli alberi.</p>
+      </div>
+      <div class="chapter reveal d1">
+        <div class="chapter-num">II</div>
+        <div class="chapter-phase" style="color:var(--lava);">Gioco · Prologo</div>
+        <div class="chapter-title">La Stessa Scena, Dentro</div>
+        <p style="font-size:.84rem;color:var(--dust);">Il giocatore rivive il borgo in fiamme — ma dall'interno. Deve decidere cosa salvare. I dati? Le persone? I semi? Questa scelta iniziale definisce il profilo morale del giocatore. Fauno registra tutto.</p>
+      </div>
+      <div class="chapter reveal d2">
+        <div class="chapter-num">III</div>
+        <div class="chapter-phase" style="color:var(--leaf);">Universo · Connessione</div>
+        <div class="chapter-title">La Voce Cosmica</div>
+        <p style="font-size:.84rem;color:var(--dust);">La narrazione del manoscritto inizia dallo spazio e scende fino all'occhio umano. Il gioco inverte: parte dall'occhio e finisce nello spazio. Stessa voce. Direzione opposta. Il cerchio si chiude solo se hai letto entrambi.</p>
+      </div>
+      <div class="chapter reveal d3">
+        <div class="chapter-num">IV</div>
+        <div class="chapter-phase" style="color:var(--gold);">Media · Cross-pollination</div>
+        <div class="chapter-title">Lo Specchio Narrativo</div>
+        <p style="font-size:.84rem;color:var(--dust);">Chi legge il libro prima capisce le motivazioni di Flora. Chi gioca prima capisce le conseguenze delle sue scelte. Insieme, formano un unico arco emotivo. Nessuno dei due è completo senza l'altro.</p>
+      </div>
+    </div>
+
+    <div class="mt3"><span class="badge sig">Libro: Cap 1</span>&nbsp;<span class="badge">Gioco: Prologo</span>&nbsp;<span class="badge leaf">Universo Condiviso</span></div>
+  </div>
+</div>
+</section>
+
+<!-- THE WORLDS -->
+<section class="section" id="mondi">
+<div class="container">
+  <div class="tag reveal">I Tre Mondi</div>
+  <h2 class="section-title reveal">Terra · Luna · <em>Marte</em></h2>
+  <p class="reveal" style="max-width:650px;">Ogni mondo non è solo un'ambientazione. È uno stato dell'anima. La Terra è ciò che perdiamo. La Luna è ciò che sopportiamo. Marte è ciò che possiamo diventare.</p>
+
+  <div class="g3 mt3">
+    <div class="card reveal">
+      <div class="hud-corner tl"></div><div class="hud-corner br"></div>
+      <div class="tag" style="margin-bottom:1rem;">Terra · 2072–2078</div>
+      <p style="font-size:.92rem;"><strong>La casa che muore.</strong></p>
+      <p class="mt1" style="font-size:.86rem;">La Terra non è il nemico. Non è nemmeno lo scenario. È il personaggio che non ha battute — ma la sua assenza riempie tutto il resto della storia. Ogni volta che il giocatore guarda il cielo di Marte e non vede azzurro, sta sentendo la Terra.</p>
+      <p class="mt2" style="font-size:.84rem;color:var(--muted);font-style:italic;">Flora dice una cosa in un log nascosto: "Non è che la Terra è morta. È che noi non siamo più la forma di vita che le serve."</p>
+    </div>
+    <div class="card sig reveal d1">
+      <div class="hud-corner tl" style="border-color:var(--sig);"></div><div class="hud-corner br" style="border-color:var(--sig);"></div>
+      <div class="tag" style="margin-bottom:1rem;color:var(--sig);">Luna · 2078–2082</div>
+      <p style="font-size:.92rem;"><strong>Il campo profughi con le cupole.</strong></p>
+      <p class="mt1" style="font-size:.86rem;">La Luna è il purgatorio. Troppa gente, troppo poco spazio, troppa paura. La governance si sbriciola. L'utopia crolla in mesi. Il giocatore deve costruire una comunità che sa già di essere temporanea — e questo la rende disperatamente vera.</p>
+      <p class="mt2" style="font-size:.84rem;color:var(--muted);font-style:italic;">Il momento più forte della Fase 2: guardare la Terra dall'oblò. Lava. Cielo nero. E il counter delle specie che scende. Uno ogni tre secondi.</p>
+    </div>
+    <div class="card leaf reveal d2">
+      <div class="hud-corner tl" style="border-color:var(--leaf);"></div><div class="hud-corner br" style="border-color:var(--leaf);"></div>
+      <div class="tag" style="margin-bottom:1rem;color:var(--leaf);">Marte · 2082+</div>
+      <p style="font-size:.92rem;"><strong>Il pianeta che potrebbe vivere.</strong></p>
+      <p class="mt1" style="font-size:.86rem;">Marte non promette nulla. Rosso, arido, silenzioso. Ma sotto la superficie, qualcosa è possibile. Le reti fungine. I batteri metanogeni. Le creature bioniche di Fauno. La domanda non è se Marte può vivere — è che tipo di vita gli diamo.</p>
+      <p class="mt2" style="font-size:.84rem;color:var(--muted);font-style:italic;">Il primo filo d'erba su Marte. Il giocatore lo vede e non succede nulla — nessun achievement, nessun suono. Solo verde dove prima c'era rosso. È il momento più potente del gioco.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NEXT -->
+<section class="section" style="padding-bottom:4rem;">
+<div class="container" style="text-align:center;">
+  <div class="tag reveal" style="justify-content:center;">Continua l'esplorazione</div>
+  <div class="g3 mt2">
+    <a href="personaggi.html" class="card reveal" style="text-decoration:none;text-align:center;">
+      <div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--sig);">← 02 · Personaggi</div>
+      <p style="font-size:.8rem;margin-top:.5rem;">Le voci della storia</p>
+    </a>
+    <a href="../index.html" class="card reveal d1" style="text-decoration:none;text-align:center;">
+      <div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--lava);">◆ Mappa Universo</div>
+      <p style="font-size:.8rem;margin-top:.5rem;">Torna alla mappa</p>
+    </a>
+    <a href="gioco.html" class="card reveal d2" style="text-decoration:none;text-align:center;">
+      <div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--leaf);">03 · Gioco →</div>
+      <p style="font-size:.8rem;margin-top:.5rem;">Dal libro al gameplay</p>
+    </a>
+  </div>
+</div>
+</section>
+
+<footer>
+  <div class="footer-logo">SEEDS OF TOMORROW</div>
+  <div class="footer-sub">La Storia Epica · v2.0</div>
+  <div class="footer-links">
+    <a href="../index.html">Home</a>
+    <a href="storia.html">Storia</a>
+    <a href="personaggi.html">Personaggi</a>
+    <a href="gioco.html">Gioco</a>
+    <a href="fauno.html">Fauno AGI</a>
+    <a href="prompt.html">Prompt</a>
+    <a href="edtech.html">EdTech</a>
+    <a href="luna.html">Moon Monitor</a>
+  </div>
+</footer>
+
+<script src="../js/engine.js"></script>
+</body>
+</html>
